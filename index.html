@@ -8,6 +8,7 @@
 .history-trigger .info>span,.history-trigger .price>span,.archive-history-trigger span{display:block}
 .archive-history-trigger{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:0;text-align:left}
 .history-sheet .dialog-head{position:sticky;top:-20px;background:var(--paper);padding:8px 0;z-index:1}
+.history-sheet .dialog-head button{min-width:44px;min-height:44px}
 .history-sheet h2{overflow-wrap:anywhere}
 .history-actions{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .history-actions a{color:var(--green);font-weight:600;text-decoration:underline;padding:10px 0;min-height:44px}
@@ -223,7 +224,7 @@ function historyEntry(snapshot, prior) {
   markdownLabel(snapshot),
   snapshot.msrp != null ? `Est. retail ${money(snapshot.msrp)}` : '',
   snapshot.likes != null ? `${snapshot.likes} obsession${snapshot.likes === 1 ? '' : 's'}` : '',
-  snapshot.availability ? `Availability ${snapshot.availability.toLowerCase().replaceAll('_', ' ')}` : '',
+  snapshot.availability.replaceAll('_', ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase()),
  ].filter(Boolean);
  if (details.length) entry.append(el('p', 'muted history-data', details.join(' · ')));
  return entry;
@@ -252,6 +253,20 @@ $('historyDialog').addEventListener('click', event => {
  const {top, bottom, left, right} = dialog.getBoundingClientRect();
  if (event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right) dialog.close();
 });
+const historyHeader = $('historyDialog').querySelector('.dialog-head');
+let historySwipeStart = null;
+historyHeader.addEventListener('touchstart', event => {
+ historySwipeStart = event.touches.length === 1 && !event.target.closest('button')
+  ? event.touches[0] : null;
+}, {passive: true});
+historyHeader.addEventListener('touchend', event => {
+ const start = historySwipeStart;
+ historySwipeStart = null;
+ if (!start) return;
+ const end = event.changedTouches[0];
+ if (end.clientY - start.clientY > 60 && Math.abs(end.clientX - start.clientX) < 45) $('historyDialog').close();
+}, {passive: true});
+historyHeader.addEventListener('touchcancel', () => { historySwipeStart = null; });
 function chart(p){const ds=daily(p),sc=el('div','chart-scroll');sc.tabIndex=0;sc.setAttribute('aria-label','Scrollable daily price history');if(!ds.length){sc.append(el('p','muted','No price observations yet.'));return sc}const w=Math.max(310,56+ds.length*52),h=126,pad=46,right=16,top=13,bottom=28;const vals=ds.map(x=>x[1].price),min=Math.min(...vals),max=Math.max(...vals),gap=Math.max((max-min)*.15,Math.max(max*.025,100)),lo=Math.max(0,min-gap),hi=max+gap;const span=Math.max(hi-lo,1);const x=i=>ds.length===1?pad+20:pad+i*(w-pad-right)/(ds.length-1),y=v=>top+(hi-v)/span*(h-top-bottom);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Price history: ${ds.map(([d,s])=>`${d} ${money(s.price)}`).join(', ')}`);function shape(tag,attrs,txt){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!=null)n.textContent=txt;svg.append(n);return n}for(const v of [hi,(hi+lo)/2,lo]){shape('line',{x1:pad,x2:w-right,y1:y(v),y2:y(v),stroke:'#e6e5df'});shape('text',{x:pad-5,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#70746d'},'$'+Math.round(v/100))}if(ds.length>1)shape('polyline',{points:ds.map(([,s],i)=>`${x(i)},${y(s.price)}`).join(' '),fill:'none',stroke:'#27644c','stroke-width':2.2,'stroke-linejoin':'round'});ds.forEach(([d,s],i)=>{const c=shape('circle',{cx:x(i),cy:y(s.price),r:3.5,fill:'#27644c'});const t=document.createElementNS(ns,'title');t.textContent=`${dayLabel(d)}: ${money(s.price)}`;c.append(t);shape('text',{x:x(i),y:h-9,'text-anchor':'middle','font-size':9,fill:'#70746d'},dayLabel(d))});sc.append(svg);requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth});return sc}
 function changeArchive(id, arch) {
  const at = now();
