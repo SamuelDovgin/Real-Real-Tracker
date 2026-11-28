@@ -15,8 +15,9 @@
 .sold-digest{margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .sold-digest-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .sold-digest-link{flex:1;min-width:0;min-height:44px;padding:8px 0;border:0;border-radius:0;background:transparent;text-align:left;overflow-wrap:anywhere}
-.sold-digest-link strong,.sold-digest-link time{display:block}
-.sold-digest-link time{font-size:12px;font-weight:400}
+.item.is-sold{background:#fbeceb;border-color:#dfa9a5}
+.item.is-sold>.item-row{background:transparent}
+.item.is-sold>.chart-wrap{border-top-color:#e9c3bf}
 .listing-photo{position:relative;display:block;flex-shrink:0}
 .sold-badge{display:inline-block;border-radius:5px;background:#7d2929;color:#fff;padding:2px 6px;font-size:11px;font-weight:700;line-height:1.5}
 .listing-photo .sold-badge{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);box-shadow:0 1px 3px #0005}
@@ -297,11 +298,8 @@ function renderSoldDigest(active, soldDates) {
  const list = $('soldDigestList');
  list.replaceChildren();
  for (const p of sold) {
-  const at = soldDates.get(p.id);
-  const time = el('time', 'muted', `First seen sold ${new Date(at).toLocaleDateString(undefined, {dateStyle: 'medium'})}`);
-  time.dateTime = at;
   const link = button('', 'sold-digest-link', () => jumpToListing(p));
-  link.append(el('strong', '', title(p)), time);
+  link.append(el('strong', '', title(p)));
   const row = el('div', 'sold-digest-row');
   row.append(link, listingAction(p, true));
   list.append(row);
@@ -353,6 +351,7 @@ function historyTrigger(p, cssClass, sold) {
 function renderItem(p, sold) {
  const card = el('article', 'item');
  card.id = 'item-' + p.id;
+ card.classList.toggle('is-sold', sold);
  const row = historyTrigger(p, 'item-row history-trigger', sold);
  const product = el('span', 'product-link');
  const photo = el('span', 'listing-photo');

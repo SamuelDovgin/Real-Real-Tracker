@@ -3,6 +3,7 @@
 ## Sold label on listings
 
 - Show a high-contrast **Sold** badge over the listing thumbnail on the active watchlist. Keep it visible when the image is missing or fails to load. Use readable text and include the status in the accessible listing label.
+- Give the entire sold watchlist card a light red background and a soft red border so it stands out while scrolling.
 - Show **Sold** beside the listing name in Archive and in the history dialog. Keep the last recorded price and chart visible for reference.
 - Base the badge and digest on the same availability history. A confirmed sale remains visible through manual price entries or responses that omit availability. A later, explicitly available observation clears it. Verify the source’s sale-specific availability values against the schema or a permitted response fixture before implementation. Missing listings, failed refreshes, and generic unavailability should leave the existing sale status alone.
 
@@ -14,7 +15,7 @@
 
 ## Sold alerts at the top of the daily digest
 
-- Add a **Sold items** section at the very top of the daily digest, above **Price drops**, whenever there is an active sold listing. Show the listing name, when it was first observed sold in its current sold period, and a direct **Archive** button that opens the shared confirmation. Tapping the listing name jumps to its watchlist card.
+- Add a **Sold items** section at the very top of the daily digest, above **Price drops**, whenever there is an active sold listing. Show the listing name and a direct **Archive** button that opens the shared confirmation. Tapping the listing name jumps to its watchlist card.
 - Show one alert per active sold listing, with the most recently detected sales first. Keep alerts visible across days until the listing is archived or confirmed available again. Restoring a listing that is still sold brings its alert back.
 - Keep the existing daily price-drop baseline and price-drop count. Hide the sold section when it is empty and omit currently sold listings from the price-drop list so they appear only once in the digest.
 
