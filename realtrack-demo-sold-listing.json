@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "999000000000000001",
+      "name": "Wool Jacket (demo)",
+      "designer": "Akris",
+      "sku": "DEMO-SOLD",
+      "url": "",
+      "image": "",
+      "addedAt": "2026-11-27T18:00:00.000Z",
+      "archivedAt": null,
+      "updatedAt": "2026-11-28T21:29:00.000Z",
+      "snapshots": [
+        {
+          "at": "2026-11-27T18:00:00.000Z",
+          "price": 19500,
+          "availability": "AVAILABLE",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-28T21:29:00.000Z",
+          "price": null,
+          "availability": "SOLD",
+          "source": "import"
+        }
+      ]
+    }
+  ],
+  "lastRefresh": null,
+  "settings": {
+    "allowApi": false,
+    "blocked": false
+  }
+}

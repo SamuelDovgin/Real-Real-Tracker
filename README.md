@@ -15,7 +15,9 @@ GitHub Pages serves the files from `main` at `/ (root)`. Keep browser session ca
 - If live refresh fails, use `Menu → Import GraphQL response` for permitted data you already obtained. Supply the observation date/time. You can also enter a price manually using `Record` below each listing. Existing history is not overwritten on failed refresh. A missing response ID is not assumed to be sold.
 - Each successful snapshot is retained with its UTC timestamp. Charts show the last observation for each local calendar day (dates use the viewing device's timezone); horizontally scroll older points. Digest compares today's most recent price to the last observed earlier calendar day, displaying that baseline date; no same-day refresh resets it. If no observation today there is no daily alert for that item.
 - Tap a listing to see every saved observation, newest first, with its exact local timestamp, price, change since the preceding observation, and any other fields recorded at the time. Open the original listing or archive it from the same panel.
-- Archive removes an item from the active watchlist and refreshes without deleting history. Restore from Menu → Archive.
+- Confirmed sales show a **Sold** badge on the listing and appear at the top of the daily digest until archived or confirmed available again. Use **Archive** on the sold card or digest alert to open the standard confirmation.
+- Archive removes an item from the active watchlist and refreshes while retaining its history. Use **Restore** on the listing row in **Menu → Archive** or in its history.
+- To try the sold flow, load [the sold-listing demo](realtrack-demo-sold-listing.json) through **Menu → Import backup (merge)**. The demo uses a sample ID and a sale observation with no new price.
 - Export all data as JSON and import on another device. Import matches by product ID or listing link and merges by observation timestamp, keeping newer archive/metadata state. Permission is local and not transferred. Backups may contain personal shopping interests; keep them private.
 
 ## Data/storage
