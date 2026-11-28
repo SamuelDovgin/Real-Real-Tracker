@@ -29,6 +29,14 @@
 .history-trigger{width:100%;border:0;border-radius:0;text-align:left;font-weight:400}
 .history-trigger:focus-visible{outline-offset:-3px}
 .history-trigger .info>span,.history-trigger .price>span,.archive-history-trigger span{display:block}
+.day-drop{margin-top:3px;color:var(--green);font-size:12px;font-weight:650}
+.chart{display:flex}
+.chart-axis{display:block;flex:none;height:126px}
+.chart-scroll{flex:1;min-width:0}
+.chart-gridline{stroke:var(--line)}
+.chart-tick{fill:var(--muted);font-size:10px}
+.chart-date{fill:var(--muted);font-size:9px}
+.chart-latest{fill:var(--ink);font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
 .archive-history-trigger{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:0;text-align:left}
 .history-sheet .dialog-head{position:sticky;top:-20px;background:var(--paper);padding:8px 0;z-index:1}
 .history-sheet .dialog-head button{min-width:44px;min-height:44px}
@@ -247,7 +255,19 @@ function soldSince(p) {
  }
  return since;
 }
-function drops(items,today=day(now())){return items.flatMap(p=>{const ds=daily(p);const cur=ds.find(([d])=>d===today);const prev=ds.filter(([d])=>d<today).at(-1);return cur&&prev&&cur[1].price<prev[1].price?[{p,old:prev[1].price,price:cur[1].price,prior:prev[0]}]:[]}).sort((a,b)=>(b.old-b.price)-(a.old-a.price))}
+function priceDrop(days, date = days.at(-1)?.[0]) {
+ const index = days.findIndex(([d]) => d === date);
+ if (index <= 0) return null;
+ const price = days[index][1].price;
+ const [prior, previous] = days[index - 1];
+ return price < previous.price ? {old: previous.price, price, prior} : null;
+}
+function drops(items, today = day(now())) {
+ return items.flatMap(p => {
+  const drop = priceDrop(daily(p), today);
+  return drop ? [{p, ...drop}] : [];
+ }).sort((a, b) => (b.old - b.price) - (a.old - a.price));
+}
 function listingName(p) {
  if (p.name) return p.name;
  if (isProductId(p.id)) return `Product ${p.id}`;
@@ -360,20 +380,24 @@ function renderItem(p, sold) {
  ];
  info.append(el('span', 'metadata', metadata.filter(Boolean).join(' · ')));
  product.append(info);
+ const days = daily(p);
  const price = el('span', 'price');
+ price.id = 'price-' + p.id;
+ row.setAttribute('aria-describedby', price.id);
  price.append(el('span', 'current', money(snapshot?.price)));
  const markdown = markdownLabel(snapshot);
  if (markdown) price.append(el('span', 'original', money(snapshot.original)), el('span', 'discount', markdown));
+ const drop = priceDrop(days);
+ if (drop) price.append(el('span', 'day-drop', `−${money(drop.old - drop.price)} vs ${dayLabel(drop.prior)}`));
  if (!snapshot) price.append(el('span', 'muted', p.snapshots.length ? 'No price recorded' : 'Not checked'));
  row.append(product, price);
  const wrap = el('div', 'chart-wrap');
  const head = el('div', 'chart-head');
- const days = daily(p).length;
  const actions = el('div', 'listing-actions');
  actions.append(button('Record', 'smallbtn', () => startManual(p)));
  if (sold) actions.append(listingAction(p, true));
- head.append(el('span', '', `Price history · ${days} day${days === 1 ? '' : 's'}`), actions);
- wrap.append(head, chart(p));
+ head.append(el('span', '', `Price history · ${days.length} day${days.length === 1 ? '' : 's'}`), actions);
+ wrap.append(head, chart(p, days));
  card.append(row, wrap);
  return card;
 }
@@ -457,7 +481,67 @@ historyHeader.addEventListener('touchend', event => {
  if (end.clientY - start.clientY > 60 && Math.abs(end.clientX - start.clientX) < 45) $('historyDialog').close();
 }, {passive: true});
 historyHeader.addEventListener('touchcancel', () => { historySwipeStart = null; });
-function chart(p){const ds=daily(p),sc=el('div','chart-scroll');sc.tabIndex=0;sc.setAttribute('aria-label','Scrollable daily price history');if(!ds.length){sc.append(el('p','muted','No price observations yet.'));return sc}const w=Math.max(310,56+ds.length*52),h=126,pad=46,right=16,top=13,bottom=28;const vals=ds.map(x=>x[1].price),min=Math.min(...vals),max=Math.max(...vals),gap=Math.max((max-min)*.15,Math.max(max*.025,100)),lo=Math.max(0,min-gap),hi=max+gap;const span=Math.max(hi-lo,1);const x=i=>ds.length===1?pad+20:pad+i*(w-pad-right)/(ds.length-1),y=v=>top+(hi-v)/span*(h-top-bottom);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Price history: ${ds.map(([d,s])=>`${d} ${money(s.price)}`).join(', ')}`);function shape(tag,attrs,txt){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!=null)n.textContent=txt;svg.append(n);return n}for(const v of [hi,(hi+lo)/2,lo]){shape('line',{x1:pad,x2:w-right,y1:y(v),y2:y(v),stroke:'#e6e5df'});shape('text',{x:pad-5,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#70746d'},'$'+Math.round(v/100))}if(ds.length>1)shape('polyline',{points:ds.map(([,s],i)=>`${x(i)},${y(s.price)}`).join(' '),fill:'none',stroke:'#27644c','stroke-width':2.2,'stroke-linejoin':'round'});ds.forEach(([d,s],i)=>{const c=shape('circle',{cx:x(i),cy:y(s.price),r:3.5,fill:'#27644c'});const t=document.createElementNS(ns,'title');t.textContent=`${dayLabel(d)}: ${money(s.price)}`;c.append(t);shape('text',{x:x(i),y:h-9,'text-anchor':'middle','font-size':9,fill:'#70746d'},dayLabel(d))});sc.append(svg);requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth});return sc}
+function chart(p, days = daily(p)) {
+ if (!days.length) return el('p', 'muted', 'No price observations yet.');
+
+ const container = el('div', 'chart');
+ const scroll = el('div', 'chart-scroll');
+ scroll.tabIndex = 0;
+ scroll.setAttribute('aria-label', 'Scrollable daily price history');
+
+ const prices = days.map(([, snapshot]) => snapshot.price);
+ const min = Math.min(...prices), max = Math.max(...prices);
+ const gap = Math.max((max - min) * .15, max * .025, 100);
+ const lo = Math.max(0, min - gap), hi = max + gap;
+ const y = value => 24 + (hi - value) / (hi - lo) * 74;
+ const ticks = [hi, (hi + lo) / 2, lo].map(value => {
+  const cents = Math.round(value);
+  return {y: y(value), label: cents % 100 ? money(cents) : '$' + (cents / 100).toLocaleString('en-US')};
+ });
+ const axisWidth = Math.max(46, 10 + Math.max(...ticks.map(tick => tick.label.length)) * 7);
+ const width = Math.max(264, 10 + days.length * 52);
+ const right = width - 28;
+ const x = index => days.length === 1 ? 24 : 24 + index * (right - 24) / (days.length - 1);
+
+ function shape(tag, attrs, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text != null) node.textContent = text;
+  return node;
+ }
+ const axis = shape('svg', {class: 'chart-axis', width: axisWidth, viewBox: `0 0 ${axisWidth} 126`, 'aria-hidden': 'true'});
+ const plot = shape('svg', {
+  width, viewBox: `0 0 ${width} 126`, role: 'img',
+  'aria-label': `Price history: ${days.map(([date, snapshot]) => `${date} ${money(snapshot.price)}`).join(', ')}`
+ });
+ for (const tick of ticks) {
+  axis.append(shape('text', {class: 'chart-tick', x: axisWidth - 5, y: tick.y + 3, 'text-anchor': 'end'}, tick.label));
+  plot.append(shape('line', {class: 'chart-gridline', x1: 0, x2: right, y1: tick.y, y2: tick.y}));
+ }
+ if (days.length > 1) {
+  plot.append(shape('polyline', {
+   points: prices.map((price, index) => `${x(index)},${y(price)}`).join(' '),
+   fill: 'none', stroke: 'var(--green)', 'stroke-width': 2.2, 'stroke-linejoin': 'round'
+  }));
+ }
+ days.forEach(([date, snapshot], index) => {
+  const label = dayLabel(date);
+  const point = shape('circle', {cx: x(index), cy: y(snapshot.price), r: 3.5, fill: 'var(--green)'});
+  point.append(shape('title', {}, `${label}: ${money(snapshot.price)}`));
+  plot.append(point, shape('text', {class: 'chart-date', x: x(index), y: 117, 'text-anchor': 'middle'}, label));
+ });
+ const lastIndex = prices.length - 1;
+ const lastPrice = prices[lastIndex];
+ const single = lastIndex === 0;
+ plot.append(shape('text', {
+  class: 'chart-latest', x: x(lastIndex) + (single ? 7 : 0), y: y(lastPrice) - 8,
+  'text-anchor': single ? 'start' : 'end'
+ }, money(lastPrice)));
+ scroll.append(plot);
+ container.append(axis, scroll);
+ requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+ return container;
+}
 function changeArchive(id, arch) {
  const listing = state.items.find(p => p.id === id);
  if (!listing || Boolean(listing.archivedAt) === arch) return false;
