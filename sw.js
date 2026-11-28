@@ -1,9 +1,9 @@
 'use strict';
 
 const cachePrefix = `realtrack:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const shell = new URL('index.html', self.registration.scope).href;
-const assets = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']
+const assets = ['manifest.webmanifest', 'apple-touch-icon.png', 'realtrack-icon-192.png', 'realtrack-icon-512.png']
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
