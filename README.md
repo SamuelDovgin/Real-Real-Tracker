@@ -9,13 +9,13 @@ Open [RealTrack](https://samueldovgin.github.io/Real-Real-Tracker/) in Safari, t
 GitHub Pages serves the files from `main` at `/ (root)`. Keep browser session captures and private watchlist backups outside the repository.
 
 ## Use
-- `+`: add the numeric product ID (e.g. 56772356), optional listing URL and name. A listing's slug is not its ID. The ID can be obtained from product information in your own permitted browsing session. No automatic URL resolution is attempted.
-- `Refresh`: one request for all active IDs, after you enable permitted access in Menu → API settings. The query includes name, designer, URL, image, prices, availability and obsession count. No background requests or retries.
+- `+`: paste a The RealReal product link or enter its numeric product ID. An optional name overrides the name inferred from the link. Use **Record** to log prices for a link-only listing. If you find the ID later, submit the same link with its ID to attach it to the existing history.
+- `Refresh`: one request for active listings with numeric IDs, after you enable permitted access in Menu → API settings. The query includes name, designer, URL, image, prices, availability and obsession count. No background requests or retries.
 - The RealReal returned HTTP 403 to a CORS preflight from the GitHub Pages origin on November 28, 2026. Direct refresh is currently blocked there. The GraphQL query was checked against the supplied schema and still needs a live test from an allowed origin.
 - If live refresh fails, use `Menu → Import GraphQL response` for permitted data you already obtained. Supply the observation date/time. You can also enter a price manually using `Record` below each listing. Existing history is not overwritten on failed refresh. A missing response ID is not assumed to be sold.
 - Each successful snapshot is retained with its UTC timestamp. Charts show the last observation for each local calendar day (dates use the viewing device's timezone); horizontally scroll older points. Digest compares today's most recent price to the last observed earlier calendar day, displaying that baseline date; no same-day refresh resets it. If no observation today there is no daily alert for that item.
 - Archive removes an item from the active watchlist and refreshes without deleting history. Restore from Menu → Archive.
-- Export all data as JSON and import on another device. Import merges by product ID and observation timestamp, keeping newer archive/metadata state. Permission is local and not transferred. Backups may contain personal shopping interests; keep them private.
+- Export all data as JSON and import on another device. Import matches by product ID or listing link and merges by observation timestamp, keeping newer archive/metadata state. Permission is local and not transferred. Backups may contain personal shopping interests; keep them private.
 
 ## Data/storage
 LocalStorage key `realtrack.v1`. All saved prices are integer USD cents. The app keeps all successful observations. Browser storage can be cleared or evicted on iOS and has capacity limits. Export regular backups. No cloud synchronization. Images load directly from the RealReal image host when online; image files are not included in backups. Listing links open The RealReal in a new tab when a valid URL is known.
@@ -23,5 +23,5 @@ LocalStorage key `realtrack.v1`. All saved prices are integer USD cents. The app
 ## Limitations
 - Live API batch limits and reliability remain unverified.
 - No automatic tracking, push notification, or price predictions. Digest is an in-app notification.
-- Product IDs must be added manually. Images/links are populated when provided by an imported or successful live API response; if you only have an ID and manually record a price, enter the link at creation.
+- GraphQL refresh and snapshot import require numeric product IDs. Images are populated when included in a GraphQL response.
 - Daily boundaries follow the viewing device timezone. Importing across timezones may shift a snapshot's day.
