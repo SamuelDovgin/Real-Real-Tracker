@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "url:realtrack-demo-leather-satchel-synthetic",
+      "name": "Demo Leather Satchel",
+      "designer": "",
+      "sku": "",
+      "url": "https://www.therealreal.com/products/realtrack-demo-leather-satchel-synthetic",
+      "image": "",
+      "addedAt": "2026-11-15T18:00:00.000Z",
+      "archivedAt": null,
+      "updatedAt": "2026-11-28T18:00:00.000Z",
+      "snapshots": [
+        {
+          "at": "2026-11-15T18:00:00.000Z",
+          "price": 28000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-16T18:00:00.000Z",
+          "price": 28000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-17T18:00:00.000Z",
+          "price": 29500,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-18T18:00:00.000Z",
+          "price": 31000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-19T18:00:00.000Z",
+          "price": 31000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-20T18:00:00.000Z",
+          "price": 28500,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-21T18:00:00.000Z",
+          "price": 26000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-22T18:00:00.000Z",
+          "price": 26000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-23T18:00:00.000Z",
+          "price": 27500,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-24T18:00:00.000Z",
+          "price": 30000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-25T18:00:00.000Z",
+          "price": 32000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-26T18:00:00.000Z",
+          "price": 30500,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-27T18:00:00.000Z",
+          "price": 29000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        },
+        {
+          "at": "2026-11-28T18:00:00.000Z",
+          "price": 24000,
+          "original": 32000,
+          "msrp": null,
+          "likes": null,
+          "availability": "",
+          "source": "import"
+        }
+      ]
+    }
+  ],
+  "lastRefresh": null,
+  "settings": {
+    "allowApi": false,
+    "blocked": false
+  },
+  "exportedAt": "2026-11-28T18:00:00.000Z"
+}

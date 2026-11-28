@@ -57,7 +57,16 @@
 <dialog id="snapshotDialog"><div class="dialog-head"><h2>Import price snapshot</h2><button data-close="snapshotDialog" aria-label="Close">✕</button></div><p class="muted">Paste a GraphQL JSON response you have obtained through permitted access. Only IDs already on your active watchlist are updated. The time below is when the prices were observed, not when you import them.</p><form id="snapshotForm"><label class="field">Observation date &amp; time<input id="snapshotTime" type="datetime-local" required></label><label class="field">GraphQL JSON<textarea id="snapshotJson" required placeholder='{"data":{"products":{"edges":[...]}}}'></textarea></label><div class="actions"><button class="primary" type="submit">Save snapshot</button></div></form></dialog>
 <dialog id="settingsDialog"><div class="dialog-head"><h2>API settings</h2><button data-close="settingsDialog" aria-label="Close">✕</button></div><p>The RealReal's consumer GraphQL endpoint is undocumented. The RealReal currently rejects browser requests from this site's GitHub Pages origin. You can still record prices or import GraphQL snapshots.</p><label class="checkline"><input type="checkbox" id="allowApi">I have permission to use this API for my tracker. Enable direct refresh.</label><p class="notice">Manual refresh only. No scheduled requests, credentials, proxy, or automatic retries. If blocked, use the snapshot import for data obtained through permitted access.</p><div class="actions"><button id="saveSettings" class="primary">Save</button></div></dialog>
 <dialog id="manualDialog"><div class="dialog-head"><h2>Record price</h2><button data-close="manualDialog" aria-label="Close">✕</button></div><form id="manualForm"><p id="manualName" class="muted"></p><label class="field">Current price ($)<input id="manualPrice" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" required></label><label class="field">Original listing price ($, optional)<input id="manualOriginal" type="number" inputmode="decimal" min="0" max="99999999" step="0.01"></label><label class="field">Obsessions (optional)<input id="manualLikes" type="number" inputmode="numeric" min="0" step="1"></label><div class="actions"><button class="primary" type="submit">Save today's price</button></div></form></dialog>
-<input type="file" id="fileInput" accept="application/json,.json" hidden>
+<dialog id="backupDialog" aria-labelledby="backupTitle">
+  <div class="dialog-head"><h2 id="backupTitle">Import backup</h2><button data-close="backupDialog" aria-label="Close">✕</button></div>
+  <p class="muted">Import a RealTrack JSON backup to merge its listings and price history into this device’s watchlist.</p>
+  <form id="backupForm">
+    <label class="field">Backup file<input type="file" id="fileInput"></label>
+    <label class="field">Or paste backup JSON<textarea id="backupJson" spellcheck="false" autocapitalize="off"></textarea></label>
+    <p id="backupError" class="status error" role="alert" hidden></p>
+    <div class="actions"><button id="importBackup" class="primary" type="submit">Merge backup</button></div>
+  </form>
+</dialog>
 <script>
 'use strict';
 const KEY='realtrack.v1', ENDPOINT='https://api.therealreal.com/graphql';
@@ -104,7 +113,17 @@ function cleanItem(p) {
 }
 function mergeSnapshots(a,b){const map=new Map();for(const s of [...a,...b]){const v=cleanSnapshot(s);if(v)map.set(v.at,v)};return [...map.values()].sort((a,b)=>a.at.localeCompare(b.at))}
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p.version!==1||!Array.isArray(p.items))throw Error('Unsupported storage format');state={...empty(),items:p.items.map(cleanItem).filter(Boolean),lastRefresh:dateOk(p.lastRefresh)?p.lastRefresh:null,settings:{allowApi:p.settings?.allowApi===true,blocked:p.settings?.blocked===true}}}}catch(e){show('Could not load local storage. Export any available backup before changing data. '+e.message,true)}}
-function save(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;render();return true}catch(e){show('Could not save data on this device. Storage may be full or unavailable. No changes were committed.',true);return false}}
+function save(next, reportError = message => show(message, true)) {
+ try {
+  localStorage.setItem(KEY, JSON.stringify(next));
+ } catch {
+  reportError('Could not save data on this device. Storage may be full or unavailable. No changes were committed.');
+  return false;
+ }
+ state = next;
+ render();
+ return true;
+}
 function show(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);$('status').hidden=!s}
 function open(id){for(const d of document.querySelectorAll('dialog[open]'))d.close();$(id).showModal()}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
@@ -372,7 +391,7 @@ $('listingUrl').oninput = () => {
   : listingSlug(url) ? 'You can save this link and record prices manually.' : defaultListingIdHint;
 };
 $('addForm').onreset = () => { listingIdHint.textContent = defaultListingIdHint; };
-$('add').onclick=()=>open('addDialog');$('menu').onclick=()=>open('menuDialog');$('refresh').onclick=refresh;for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();$('openArchive').onclick=()=>open('archiveDialog');$('openSettings').onclick=()=>{$('allowApi').checked=state.settings.allowApi;open('settingsDialog')};$('saveSettings').onclick=()=>{if(state.settings.blocked&&$('allowApi').checked){show('Access was suspended. Obtain explicit service approval before resetting local settings.',true);$('settingsDialog').close();return}if(save({...state,settings:{...state.settings,allowApi:$('allowApi').checked}}))$('settingsDialog').close()};$('export').onclick=()=>{$('menuDialog').close();exportData()};$('import').onclick=()=>{$('menuDialog').close();$('fileInput').click()};$('openSnapshot').onclick=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('snapshotTime').value=d.toISOString().slice(0,16);open('snapshotDialog')};
+$('add').onclick=()=>open('addDialog');$('menu').onclick=()=>open('menuDialog');$('refresh').onclick=refresh;for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();$('openArchive').onclick=()=>open('archiveDialog');$('openSettings').onclick=()=>{$('allowApi').checked=state.settings.allowApi;open('settingsDialog')};$('saveSettings').onclick=()=>{if(state.settings.blocked&&$('allowApi').checked){show('Access was suspended. Obtain explicit service approval before resetting local settings.',true);$('settingsDialog').close();return}if(save({...state,settings:{...state.settings,allowApi:$('allowApi').checked}}))$('settingsDialog').close()};$('export').onclick=()=>{$('menuDialog').close();exportData()};$('import').onclick=()=>open('backupDialog');$('openSnapshot').onclick=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('snapshotTime').value=d.toISOString().slice(0,16);open('snapshotDialog')};
 $('addForm').onsubmit = e => {
  e.preventDefault();
  const id = $('productId').value.trim();
@@ -416,6 +435,52 @@ $('addForm').onsubmit = e => {
 };
 $('snapshotForm').onsubmit=e=>{e.preventDefault();try{const at=new Date($('snapshotTime').value).toISOString();if(Date.parse(at)>Date.now()+60000)throw Error('Observation time cannot be in the future.');const r=normalizeResponse(JSON.parse($('snapshotJson').value),at,'import');if(save({...state,items:r.items})){$('snapshotJson').value='';$('snapshotDialog').close();show(`Imported ${r.n} observations.${r.missing.length?' '+r.missing.length+' active listings not updated.':''}`)}}catch(e){alert(e.message)}};
 $('manualForm').onsubmit=e=>{e.preventDefault();const p=state.items.find(x=>x.id===manualId);if(!p)return;const cv=id=>$(id).value===''?null:Math.round(Number($(id).value)*100);const s=cleanSnapshot({at:now(),price:cv('manualPrice'),original:cv('manualOriginal'),likes:$('manualLikes').value===''?null:Number($('manualLikes').value),source:'manual'});if(!s){alert('Enter a valid price.');return}if(save({...state,items:state.items.map(x=>x.id===manualId?{...x,updatedAt:now(),snapshots:mergeSnapshots(x.snapshots,[s])}:x)})){$('manualDialog').close();show('Price saved.')}};
-$('fileInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>20*1024*1024)throw Error('Backup exceeds 20 MB.');const next=mergeBackup(JSON.parse(await f.text()));if(save(next))show('Backup merged. Duplicate observation timestamps were consolidated.')}catch(e){show('Import failed: '+e.message,true)}};
+const backupForm = $('backupForm');
+const backupError = $('backupError');
+const backupButton = $('importBackup');
+function showBackupError(message) {
+ backupError.textContent = message;
+ backupError.hidden = !message;
+}
+backupForm.onsubmit = async event => {
+ event.preventDefault();
+ if (backupButton.disabled) return;
+ showBackupError('');
+ const pasted = $('backupJson').value.trim();
+ const file = $('fileInput').files[0];
+ if (!pasted && !file) {
+  showBackupError('Choose a backup file or paste its JSON.');
+  return;
+ }
+ const size = pasted ? new Blob([pasted]).size : file.size;
+ if (size > 20 * 1024 * 1024) {
+  showBackupError('Backup exceeds 20 MB.');
+  return;
+ }
+ backupButton.disabled = true;
+ try {
+  let text;
+  try {
+   text = pasted || await file.text();
+  } catch {
+   throw Error('Could not read the backup file. Choose it again or paste its JSON.');
+  }
+  let raw;
+  try {
+   raw = JSON.parse(text);
+  } catch {
+   throw Error('The backup does not contain valid JSON.');
+  }
+  if (save(mergeBackup(raw), showBackupError)) {
+   backupForm.reset();
+   $('backupDialog').close();
+   show('Backup merged into your watchlist.');
+  }
+ } catch (error) {
+  showBackupError(error.message);
+ } finally {
+  backupButton.disabled = false;
+ }
+};
 load();render();if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
