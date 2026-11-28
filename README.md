@@ -9,7 +9,7 @@ Open [RealTrack](https://samueldovgin.github.io/Real-Real-Tracker/) in Safari, t
 GitHub Pages serves the files from `main` at `/ (root)`. Keep browser session captures and private watchlist backups outside the repository.
 
 ## Use
-- `+`: paste a The RealReal product link or enter its numeric product ID. An optional name overrides the name inferred from the link. Use **Record** to log prices for a link-only listing. If you find the ID later, submit the same link with its ID to attach it to the existing history.
+- `+`: paste a The RealReal product link. RealTrack decodes recognized Base36 suffixes locally, including for links already on your watchlist. For example, `xsttw` becomes `56772356`. You can also enter a numeric product ID manually. Use **Record** to log a price at any time.
 - `Refresh`: one request for active listings with numeric IDs, after you enable permitted access in Menu → API settings. The query includes name, designer, URL, image, prices, availability and obsession count. No background requests or retries.
 - The RealReal returned HTTP 403 to a CORS preflight from the GitHub Pages origin on November 28, 2026. Direct refresh is currently blocked there. The GraphQL query was checked against the supplied schema and still needs a live test from an allowed origin.
 - If live refresh fails, use `Menu → Import GraphQL response` for permitted data you already obtained. Supply the observation date/time. You can also enter a price manually using `Record` below each listing. Existing history is not overwritten on failed refresh. A missing response ID is not assumed to be sold.
@@ -23,5 +23,5 @@ LocalStorage key `realtrack.v1`. All saved prices are integer USD cents. The app
 ## Limitations
 - Live API batch limits and reliability remain unverified.
 - No automatic tracking, push notification, or price predictions. Digest is an in-app notification.
-- GraphQL refresh and snapshot import require numeric product IDs. Images are populated when included in a GraphQL response.
+- The Base36 URL format is inferred from captured listings. When using a detected ID, GraphQL refresh and import require the response to include a matching listing URL before saving prices. If a link has an unrecognized suffix, enter its numeric ID manually or use **Record**. Images are populated when included in a GraphQL response.
 - Daily boundaries follow the viewing device timezone. Importing across timezones may shift a snapshot's day.

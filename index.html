@@ -9,10 +9,10 @@
 <dialog id="addDialog">
   <div class="dialog-head"><h2>Add listing</h2><button data-close="addDialog" aria-label="Close">✕</button></div>
   <form id="addForm">
-    <label class="field">The RealReal listing link<input id="listingUrl" type="url" placeholder="Paste a product link"></label>
+    <label class="field">The RealReal listing link<input id="listingUrl" type="url" placeholder="Paste a product link" aria-describedby="listingIdHint"></label>
     <label class="field">Name (optional)<input id="listingName" maxlength="200"></label>
     <label class="field">Product ID (optional)<input id="productId" inputmode="numeric" pattern="[0-9]{1,30}"></label>
-    <p class="notice">A link is enough to start recording prices. If you only have a product ID, you can enter that instead.</p>
+    <p class="notice" id="listingIdHint" aria-live="polite">Paste a listing link to detect its product ID, or enter the ID yourself.</p>
     <div class="actions"><button class="primary" type="submit">Add to watchlist</button></div>
   </form>
 </dialog>
@@ -40,6 +40,13 @@ function listingSlug(url) {
  if (!safeUrl(url)) return '';
  const slug = new URL(url).pathname.slice('/products/'.length).split('/').filter(Boolean).at(-1);
  return /^[a-z0-9][a-z0-9-]*$/i.test(slug ?? '') ? slug.toLowerCase() : '';
+}
+function productIdFromLink(url) {
+ const suffix = listingSlug(url).match(/-([1-9a-z][a-z0-9]{4,5})$/)?.[1];
+ return suffix ? String(Number.parseInt(suffix, 36)) : '';
+}
+function apiProductId(listing) {
+ return isProductId(listing.id) ? listing.id : productIdFromLink(listing.url);
 }
 function cleanItem(p) {
  if (!p) return null;
@@ -80,15 +87,61 @@ function render(){const active=state.items.filter(p=>!p.archivedAt), archived=st
  for(const d of dd){const b=button('','digest-entry',()=>{const item=$('item-'+d.p.id);if(item){item.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});item.classList.add('flash');setTimeout(()=>item.classList.remove('flash'),1800)}});b.append(el('span','',title(d.p)),el('span','green',`−${money(d.old-d.price)}`),el('span','muted',`vs ${dayLabel(d.prior)} ›`));digest.append(b)}
  const list=$('list');list.replaceChildren();if(!active.length)list.append(el('div','empty','No active listings. Tap + to add your first item.'));for(const p of active)list.append(renderItem(p));
  const ar=$('archiveList');ar.replaceChildren();if(!archived.length)ar.append(el('p','muted','Nothing archived yet.'));for(const p of archived){const row=el('div','archived-row'),info=el('div');info.append(el('strong','',title(p)),el('div','muted',`${p.snapshots.length} observations · ${money(latest(p)?.price)}`));row.append(info,button('Restore','smallbtn',()=>changeArchive(p.id,false)));ar.append(row);const wrap=el('div','chart-wrap');wrap.append(chart(p));ar.append(wrap)} }
-function renderItem(p){const card=el('article','item');card.id='item-'+p.id;const r=el('div','item-row'),s=latest(p);const a=el(p.url?'a':'div','product-link');if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',`Open ${title(p)} on The RealReal`)}if(p.image){const img=el('img','photo');img.src=p.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el('div','photo','◇')));a.append(img)}else a.append(el('div','photo','◇'));const info=el('div','info');if(p.designer)info.append(el('div','designer',p.designer));info.append(el('div','name',listingName(p)));info.append(el('div','metadata',[p.sku||(isProductId(p.id)?p.id:''),s?.likes!=null?`♡ ${s.likes}`:'',s?.availability&&s.availability!=='AVAILABLE'?s.availability:''].filter(Boolean).join(' · ')));a.append(info);const pr=el('div','price');pr.append(el('div','current',money(s?.price)));if(s?.original!=null&&s.original>s.price){pr.append(el('div','original',money(s.original)),el('div','discount',`${Math.round((1-s.price/s.original)*100)}% off`))}if(!s)pr.append(el('div','muted','Not checked'));r.append(a,pr);card.append(r);const w=el('div','chart-wrap'),h=el('div','chart-head');h.append(el('span','',`Price history · ${daily(p).length} day${daily(p).length===1?'':'s'}`));const controls=el('div');controls.append(button('Record','smallbtn',()=>startManual(p)),button('Archive','archive-btn',()=>{if(confirm(`Archive ${title(p)}? All history is retained.`))changeArchive(p.id,true)}));h.append(controls);w.append(h,chart(p));card.append(w);return card}
+function renderItem(p){const card=el('article','item');card.id='item-'+p.id;const r=el('div','item-row'),s=latest(p);const a=el(p.url?'a':'div','product-link');if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',`Open ${title(p)} on The RealReal`)}if(p.image){const img=el('img','photo');img.src=p.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el('div','photo','◇')));a.append(img)}else a.append(el('div','photo','◇'));const info=el('div','info');if(p.designer)info.append(el('div','designer',p.designer));info.append(el('div','name',listingName(p)));info.append(el('div','metadata',[p.sku||apiProductId(p),s?.likes!=null?`♡ ${s.likes}`:'',s?.availability&&s.availability!=='AVAILABLE'?s.availability:''].filter(Boolean).join(' · ')));a.append(info);const pr=el('div','price');pr.append(el('div','current',money(s?.price)));if(s?.original!=null&&s.original>s.price){pr.append(el('div','original',money(s.original)),el('div','discount',`${Math.round((1-s.price/s.original)*100)}% off`))}if(!s)pr.append(el('div','muted','Not checked'));r.append(a,pr);card.append(r);const w=el('div','chart-wrap'),h=el('div','chart-head');h.append(el('span','',`Price history · ${daily(p).length} day${daily(p).length===1?'':'s'}`));const controls=el('div');controls.append(button('Record','smallbtn',()=>startManual(p)),button('Archive','archive-btn',()=>{if(confirm(`Archive ${title(p)}? All history is retained.`))changeArchive(p.id,true)}));h.append(controls);w.append(h,chart(p));card.append(w);return card}
 function chart(p){const ds=daily(p),sc=el('div','chart-scroll');sc.tabIndex=0;sc.setAttribute('aria-label','Scrollable daily price history');if(!ds.length){sc.append(el('p','muted','No price observations yet.'));return sc}const w=Math.max(310,56+ds.length*52),h=126,pad=46,right=16,top=13,bottom=28;const vals=ds.map(x=>x[1].price),min=Math.min(...vals),max=Math.max(...vals),gap=Math.max((max-min)*.15,Math.max(max*.025,100)),lo=Math.max(0,min-gap),hi=max+gap;const span=Math.max(hi-lo,1);const x=i=>ds.length===1?pad+20:pad+i*(w-pad-right)/(ds.length-1),y=v=>top+(hi-v)/span*(h-top-bottom);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Price history: ${ds.map(([d,s])=>`${d} ${money(s.price)}`).join(', ')}`);function shape(tag,attrs,txt){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!=null)n.textContent=txt;svg.append(n);return n}for(const v of [hi,(hi+lo)/2,lo]){shape('line',{x1:pad,x2:w-right,y1:y(v),y2:y(v),stroke:'#e6e5df'});shape('text',{x:pad-5,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#70746d'},'$'+Math.round(v/100))}if(ds.length>1)shape('polyline',{points:ds.map(([,s],i)=>`${x(i)},${y(s.price)}`).join(' '),fill:'none',stroke:'#27644c','stroke-width':2.2,'stroke-linejoin':'round'});ds.forEach(([d,s],i)=>{const c=shape('circle',{cx:x(i),cy:y(s.price),r:3.5,fill:'#27644c'});const t=document.createElementNS(ns,'title');t.textContent=`${dayLabel(d)}: ${money(s.price)}`;c.append(t);shape('text',{x:x(i),y:h-9,'text-anchor':'middle','font-size':9,fill:'#70746d'},dayLabel(d))});sc.append(svg);requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth});return sc}
 function changeArchive(id, arch) {
  const at = now();
  const items = state.items.map(p => p.id === id ? {...p, archivedAt: arch ? at : null, updatedAt: at} : p);
  if (save({...state, items})) show(arch ? 'Listing archived. History retained.' : 'Listing restored.');
 }
-function normalizeResponse(json,at,source){if(json?.errors?.length)throw Error('GraphQL errors: '+str(json.errors[0]?.message,180));const edges=json?.data?.products?.edges;if(!Array.isArray(edges))throw Error('Expected data.products.edges in the JSON response.');let n=0;const missing=[],map=new Map(edges.filter(e=>e?.node?.id!=null).map(e=>[String(e.node.id),e.node]));const items=state.items.map(p=>{if(p.archivedAt||!isProductId(p.id))return p;const v=map.get(p.id),price=cents(v?.price?.final?.usdCents);if(!v||price==null){missing.push(p.id);return p}n++;const snap={at,price,original:cents(v.price.original?.usdCents),msrp:cents(v.price.msrp?.usdCents),likes:cents(v.obsessionCount),availability:str(v.availability,80),source};return {...p,name:str(v.name,200)||p.name,designer:str(v.brandUnion?.name,200)||p.designer,sku:str(v.sku,100)||p.sku,url:safeUrl(v.url)||p.url,image:safeUrl(v.images?.[0]?.url,true)||p.image,updatedAt:now(),snapshots:mergeSnapshots(p.snapshots,[snap])}});if(!n)throw Error('No matching active products with valid prices. Check IDs.');return {items,n,missing}}
-async function refresh(){if(busy)return;const active=state.items.filter(p=>!p.archivedAt);const ids=active.map(p=>p.id).filter(isProductId);if(!ids.length){show(active.length?'Use Record to track prices for listings saved by link.':'Add a listing first.');return}if(!state.settings.allowApi||state.settings.blocked){show(state.settings.blocked?'Direct refresh is suspended after an access restriction. Use permitted snapshot import.':'Enable permitted API access in Settings, or import a snapshot.',true);$('openSettings').click();return}busy=true;render();show('Retrieving current prices…');const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);try{const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','x-trr-version':'1'},body:JSON.stringify({operationName:'RecentlyViewedProducts',query:QUERY,variables:{currency:'USD',productIds:ids}}),credentials:'omit',signal:controller.signal});if([401,403,429].includes(res.status)){save({...state,settings:{...state.settings,allowApi:false,blocked:true}});throw Error(`HTTP ${res.status}. Direct refresh suspended. ${res.headers.get('Retry-After')?'Retry-After: '+res.headers.get('Retry-After'):''}`)}if(!res.ok)throw Error(`HTTP ${res.status}; no data saved.`);const j=await res.json(),at=now(),r=normalizeResponse(j,at,'api');if(save({...state,items:r.items,lastRefresh:at}))show(`Updated ${r.n} listing${r.n===1?'':'s'}.${r.missing.length?' '+r.missing.length+' missing or invalid; history unchanged for those items.':''}`)}catch(e){show(e instanceof TypeError?'Browser request failed (possibly CORS or network access). No prices changed. Use Menu → Import GraphQL response or Record.':e.name==='AbortError'?'Request timed out. No prices changed.':e.message,true)}finally{clearTimeout(timeout);busy=false;render()}}
+function normalizeResponse(json, at, source) {
+ if (json?.errors?.length) throw Error('GraphQL errors: ' + str(json.errors[0]?.message, 180));
+ const edges = json?.data?.products?.edges;
+ if (!Array.isArray(edges)) throw Error('Expected data.products.edges in the JSON response.');
+ const products = new Map(edges.filter(edge => isProductId(edge?.node?.id))
+  .map(edge => [String(edge.node.id), edge.node]));
+ const missing = [];
+ let unverified = 0;
+ let n = 0;
+ const items = state.items.map(p => {
+  const id = apiProductId(p);
+  if (p.archivedAt || !id) return p;
+  const product = products.get(id);
+  const price = cents(product?.price?.final?.usdCents);
+  if (price == null) {
+   missing.push(id);
+   return p;
+  }
+  const url = safeUrl(product.url);
+  if (!isProductId(p.id) && listingSlug(p.url) !== listingSlug(url)) {
+   missing.push(id);
+   unverified++;
+   return p;
+  }
+  const snapshot = {
+   at, price, source,
+   original: cents(product.price.original?.usdCents),
+   msrp: cents(product.price.msrp?.usdCents),
+   likes: cents(product.obsessionCount),
+   availability: str(product.availability, 80),
+  };
+  n++;
+  return {
+   ...p,
+   name: str(product.name, 200) || p.name,
+   designer: str(product.brandUnion?.name, 200) || p.designer,
+   sku: str(product.sku, 100) || p.sku,
+   url: url || p.url,
+   image: safeUrl(product.images?.[0]?.url, true) || p.image,
+   updatedAt: now(),
+   snapshots: mergeSnapshots(p.snapshots, [snapshot]),
+  };
+ });
+ if (!n && unverified) throw Error('Could not verify the detected product ID. Include the matching listing URL in the GraphQL response, or enter the numeric ID yourself.');
+ if (!n) throw Error('No matching active products with valid prices. Check product IDs.');
+ return {items, n, missing};
+}
+async function refresh(){if(busy)return;const active=state.items.filter(p=>!p.archivedAt);const ids=[...new Set(active.map(apiProductId).filter(Boolean))];if(!ids.length){show(active.length?'Use Record to track prices for listings saved by link.':'Add a listing first.');return}if(!state.settings.allowApi||state.settings.blocked){show(state.settings.blocked?'Direct refresh is suspended after an access restriction. Use permitted snapshot import.':'Enable permitted API access in Settings, or import a snapshot.',true);$('openSettings').click();return}busy=true;render();show('Retrieving current prices…');const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);try{const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','x-trr-version':'1'},body:JSON.stringify({operationName:'RecentlyViewedProducts',query:QUERY,variables:{currency:'USD',productIds:ids}}),credentials:'omit',signal:controller.signal});if([401,403,429].includes(res.status)){save({...state,settings:{...state.settings,allowApi:false,blocked:true}});throw Error(`HTTP ${res.status}. Direct refresh suspended. ${res.headers.get('Retry-After')?'Retry-After: '+res.headers.get('Retry-After'):''}`)}if(!res.ok)throw Error(`HTTP ${res.status}; no data saved.`);const j=await res.json(),at=now(),r=normalizeResponse(j,at,'api');if(save({...state,items:r.items,lastRefresh:at}))show(`Updated ${r.n} listing${r.n===1?'':'s'}.${r.missing.length?' '+r.missing.length+' missing or invalid; history unchanged for those items.':''}`)}catch(e){show(e instanceof TypeError?'Browser request failed (possibly CORS or network access). No prices changed. Use Menu → Import GraphQL response or Record.':e.name==='AbortError'?'Request timed out. No prices changed.':e.message,true)}finally{clearTimeout(timeout);busy=false;render()}}
 function startManual(p){manualId=p.id;$('manualName').textContent=title(p);$('manualPrice').value='';$('manualOriginal').value=latest(p)?.original!=null?latest(p).original/100:'';$('manualLikes').value='';open('manualDialog')}
 function exportData(){const data=JSON.stringify({...state,exportedAt:now(),settings:{allowApi:false,blocked:false}},null,2);const blob=new Blob([data],{type:'application/json'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=`realtrack-backup-${day(now())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);show('Backup prepared. Save it to Files or another device.')}
 function sameListing(a, b) {
@@ -128,6 +181,16 @@ function mergeBackup(raw) {
  const lastRefresh = [state.lastRefresh, raw.lastRefresh].filter(dateOk).sort().at(-1) || null;
  return {...state, items, lastRefresh};
 }
+const listingIdHint = $('listingIdHint');
+const defaultListingIdHint = listingIdHint.textContent;
+$('listingUrl').oninput = () => {
+ const url = $('listingUrl').value.trim();
+ const id = productIdFromLink(url);
+ listingIdHint.textContent = id
+  ? `Detected product ID ${id} from the link.`
+  : listingSlug(url) ? 'You can save this link and record prices manually.' : defaultListingIdHint;
+};
+$('addForm').onreset = () => { listingIdHint.textContent = defaultListingIdHint; };
 $('add').onclick=()=>open('addDialog');$('menu').onclick=()=>open('menuDialog');$('refresh').onclick=refresh;for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();$('openArchive').onclick=()=>open('archiveDialog');$('openSettings').onclick=()=>{$('allowApi').checked=state.settings.allowApi;open('settingsDialog')};$('saveSettings').onclick=()=>{if(state.settings.blocked&&$('allowApi').checked){show('Access was suspended. Obtain explicit service approval before resetting local settings.',true);$('settingsDialog').close();return}if(save({...state,settings:{...state.settings,allowApi:$('allowApi').checked}}))$('settingsDialog').close()};$('export').onclick=()=>{$('menuDialog').close();exportData()};$('import').onclick=()=>{$('menuDialog').close();$('fileInput').click()};$('openSnapshot').onclick=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('snapshotTime').value=d.toISOString().slice(0,16);open('snapshotDialog')};
 $('addForm').onsubmit = e => {
  e.preventDefault();
