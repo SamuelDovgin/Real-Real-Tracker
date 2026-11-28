@@ -1,7 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f7f4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RealTrack"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="realtrack-icon-192.png"><title>RealTrack — Price watch</title>
 <style>
-:root{color-scheme:light;--bg:#f8f7f4;--paper:#fff;--ink:#252822;--muted:#70746d;--line:#e6e5df;--green:#27644c;--pale:#eaf1eb;--red:#a33a33;--radius:15px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:600}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8cb59f;outline-offset:2px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}header .bar{max-width:760px;margin:auto;display:flex;gap:8px;align-items:center}h1{font:600 24px/1.2 Georgia,serif;letter-spacing:-.7px;margin:0}header small{font-size:11px;color:var(--muted);display:block}header .brand{flex:1}header button{padding:9px 12px}main{max-width:760px;margin:auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom))}h2{font-size:16px;margin:0}p{margin:6px 0}.muted{color:var(--muted);font-size:13px}.eyebrow{text-transform:uppercase;font-size:10px;letter-spacing:1.6px;font-weight:700;color:var(--muted)}.digest,.item,.empty{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}.digest{padding:15px 16px;margin:0 0 23px}.digest-top,.section-head,.item-row,.digest-entry{display:flex;align-items:center;gap:10px}.digest-top h2,.section-head h2{flex:1}.digest-entry{width:100%;border:0;border-radius:0;border-top:1px solid var(--line);text-align:left;padding:10px 0;background:transparent;min-height:44px;font-weight:500}.digest-entry span:first-child{flex:1;overflow-wrap:anywhere}.green{color:var(--green);font-weight:650}.section-head{margin:0 0 10px}.item{margin:0 0 12px;scroll-margin-top:115px;overflow:hidden}.item-row{padding:13px 12px;align-items:flex-start}.product-link{display:flex;gap:12px;flex:1;min-width:0;align-items:center}.photo{width:66px;height:78px;background:#efeee8;border-radius:8px;object-fit:contain;flex-shrink:0;display:grid;place-items:center;color:var(--muted);font-size:20px}.info{min-width:0;flex:1}.designer{font-weight:700;font-size:13px}.name{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.metadata{font-size:11px;color:var(--muted);margin-top:5px}.price{text-align:right;white-space:nowrap;flex-shrink:0}.current{font-size:19px;font-weight:700;letter-spacing:-.6px}.original{font-size:12px;color:var(--muted);text-decoration:line-through}.discount{font-size:12px;color:var(--green);font-weight:650}.archive-btn{padding:4px 8px;min-height:35px;font-size:12px}.chart-wrap{border-top:1px solid var(--line);padding:10px 12px 8px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.chart-head span{font-size:11px;color:var(--muted)}.chart-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.chart-scroll svg{display:block;height:126px;max-width:none}.empty{padding:30px 18px;text-align:center;color:var(--muted)}.fab{position:fixed;z-index:6;bottom:calc(22px + env(safe-area-inset-bottom));right:max(20px,calc((100vw - 760px)/2 + 18px));width:58px;height:58px;border-radius:50%;background:var(--ink);color:white;font-size:32px;font-weight:400;box-shadow:0 5px 18px #0002;border:0;padding:0}.status{margin:0 0 12px;padding:10px 13px;background:var(--pale);border-radius:10px;font-size:13px;overflow-wrap:anywhere}.status.error{background:#f9e9e6;color:#812d25}.status[hidden]{display:none}.flash{outline:2px solid var(--green);outline-offset:2px}dialog{max-width:500px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);max-height:85dvh;overflow:auto}dialog::backdrop{background:#24282266}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dialog-head button{min-height:36px;padding:4px 10px}.field{display:block;font-weight:600;font-size:13px;margin:12px 0}.field input,.field textarea{display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #cccfc7;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}.field textarea{min-height:110px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button{flex:1}.menu{display:grid;gap:8px}.menu button{text-align:left}.notice{font-size:12px;color:var(--muted);margin-top:12px}.checkline{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:400}.checkline input{width:19px;height:19px;flex-shrink:0}.archive-list{display:grid;gap:10px}.archived-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.archived-row div{flex:1}.pill{font-size:11px;color:var(--muted);background:var(--bg);padding:4px 8px;border-radius:20px}.smallbtn{font-size:12px;min-height:36px;padding:6px 9px}@media(max-width:380px){.photo{width:48px;height:65px}.item-row{gap:6px}.product-link{gap:8px}.current{font-size:17px}.archive-btn{font-size:11px;padding:4px 6px}header button{padding:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+:root{color-scheme:light;--bg:#f8f7f4;--paper:#fff;--ink:#252822;--muted:#70746d;--line:#e6e5df;--green:#27644c;--pale:#eaf1eb;--red:#a33a33;--radius:15px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:600}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8cb59f;outline-offset:2px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}header .bar{max-width:760px;margin:auto;display:flex;gap:8px;align-items:center}h1{font:600 24px/1.2 Georgia,serif;letter-spacing:-.7px;margin:0}header small{font-size:11px;color:var(--muted);display:block}header .brand{flex:1}header button{padding:9px 12px}main{max-width:760px;margin:auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom))}h2{font-size:16px;margin:0}p{margin:6px 0}.muted{color:var(--muted);font-size:13px}.eyebrow{text-transform:uppercase;font-size:10px;letter-spacing:1.6px;font-weight:700;color:var(--muted)}.digest,.item,.empty{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}.digest{padding:15px 16px;margin:0 0 23px}.digest-top,.section-head,.item-row,.digest-entry{display:flex;align-items:center;gap:10px}.digest-top h2,.section-head h2{flex:1}.digest-entry{width:100%;border:0;border-radius:0;border-top:1px solid var(--line);text-align:left;padding:10px 0;background:transparent;min-height:44px;font-weight:500}.digest-entry span:first-child{flex:1;overflow-wrap:anywhere}.green{color:var(--green);font-weight:650}.section-head{margin:0 0 10px}.item{margin:0 0 12px;scroll-margin-top:115px;overflow:hidden}.item-row{padding:13px 12px;align-items:flex-start}.product-link{display:flex;gap:12px;flex:1;min-width:0;align-items:center}.photo{width:66px;height:78px;background:#efeee8;border-radius:8px;object-fit:contain;flex-shrink:0;display:grid;place-items:center;color:var(--muted);font-size:20px}.info{min-width:0;flex:1}.designer{font-weight:700;font-size:13px}.name{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.metadata{font-size:11px;color:var(--muted);margin-top:5px}.price{text-align:right;white-space:nowrap;flex-shrink:0}.current{font-size:19px;font-weight:700;letter-spacing:-.6px}.original{font-size:12px;color:var(--muted);text-decoration:line-through}.discount{font-size:12px;color:var(--green);font-weight:650}.chart-wrap{border-top:1px solid var(--line);padding:10px 12px 8px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.chart-head span{font-size:11px;color:var(--muted)}.chart-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.chart-scroll svg{display:block;height:126px;max-width:none}.empty{padding:30px 18px;text-align:center;color:var(--muted)}.fab{position:fixed;z-index:6;bottom:calc(22px + env(safe-area-inset-bottom));right:max(20px,calc((100vw - 760px)/2 + 18px));width:58px;height:58px;border-radius:50%;background:var(--ink);color:white;font-size:32px;font-weight:400;box-shadow:0 5px 18px #0002;border:0;padding:0}.status{margin:0 0 12px;padding:10px 13px;background:var(--pale);border-radius:10px;font-size:13px;overflow-wrap:anywhere}.status.error{background:#f9e9e6;color:#812d25}.status[hidden]{display:none}.flash{outline:2px solid var(--green);outline-offset:2px}dialog{max-width:500px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);max-height:85dvh;overflow:auto}dialog::backdrop{background:#24282266}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dialog-head button{min-height:36px;padding:4px 10px}.field{display:block;font-weight:600;font-size:13px;margin:12px 0}.field input,.field textarea{display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #cccfc7;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}.field textarea{min-height:110px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button{flex:1}.menu{display:grid;gap:8px}.menu button{text-align:left}.notice{font-size:12px;color:var(--muted);margin-top:12px}.checkline{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:400}.checkline input{width:19px;height:19px;flex-shrink:0}.archive-list{display:grid;gap:10px}.archived-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pill{font-size:11px;color:var(--muted);background:var(--bg);padding:4px 8px;border-radius:20px}.smallbtn{font-size:12px;min-height:36px;padding:6px 9px}@media(max-width:380px){.photo{width:48px;height:65px}.item-row{gap:6px}.product-link{gap:8px}.current{font-size:17px}header button{padding:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.history-trigger{width:100%;border:0;border-radius:0;text-align:left;font-weight:400}
+.history-trigger:focus-visible{outline-offset:-3px}
+.history-trigger .info>span,.history-trigger .price>span,.archive-history-trigger span{display:block}
+.archive-history-trigger{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:0;text-align:left}
+.history-sheet .dialog-head{position:sticky;top:-20px;background:var(--paper);padding:8px 0;z-index:1}
+.history-sheet h2{overflow-wrap:anywhere}
+.history-actions{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.history-actions a{color:var(--green);font-weight:600;text-decoration:underline;padding:10px 0;min-height:44px}
+.history-actions button{margin-left:auto}
+.history-sheet h3{font-size:16px;margin:0}
+.history-list{list-style:none;padding:0;margin:8px 0 0}
+.history-entry{border-top:1px solid var(--line);padding:12px 0}
+.history-entry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.history-entry-price{text-align:right;white-space:nowrap}
+.history-entry-price strong{font-size:17px}
+.history-entry time{font-size:14px;font-weight:600}
+.history-entry .muted{margin:2px 0 0}
+.history-data{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .history-sheet{inset:auto 0 0;margin:0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
 </style></head><body>
 <header><div class="bar"><div class="brand"><h1>RealTrack</h1><small id="lastRefresh">Personal price watch</small></div><button id="refresh" class="primary" aria-label="Refresh all active listings">↻ Refresh</button><button id="menu" aria-label="Open menu">☰</button></div></header>
 <main><div id="status" class="status" role="status" hidden></div><section class="digest" aria-labelledby="digestTitle"><div class="eyebrow">Daily digest</div><div class="digest-top"><h2 id="digestTitle">Price drops</h2><span id="digestCount" class="pill">0</span></div><p class="muted" id="digestNote"></p><div id="digestList"></div></section><section><div class="section-head"><h2>Watchlist</h2><span id="count" class="muted"></span></div><div id="list"></div></section></main>
@@ -18,6 +40,19 @@
 </dialog>
 <dialog id="menuDialog"><div class="dialog-head"><h2>Menu</h2><button data-close="menuDialog" aria-label="Close">✕</button></div><div class="menu"><button id="openArchive">Archive <span id="archiveCount"></span></button><button id="export">Export all data (JSON)</button><button id="import">Import backup (merge)</button><button id="openSnapshot">Import GraphQL response</button><button id="openSettings">API settings</button></div><p class="notice">Data stays in this browser on this device. Export regularly: iOS may clear local website storage. No account or cloud sync.</p></dialog>
 <dialog id="archiveDialog"><div class="dialog-head"><h2>Archive</h2><button data-close="archiveDialog" aria-label="Close">✕</button></div><p class="muted">Archived listings retain their complete history and are excluded from refreshes.</p><div id="archiveList" class="archive-list"></div></dialog>
+<dialog id="historyDialog" class="history-sheet" aria-labelledby="historyTitle">
+  <div class="dialog-head">
+    <h2 id="historyTitle"></h2>
+    <button type="button" data-close="historyDialog" aria-label="Close history" autofocus>✕</button>
+  </div>
+  <div class="history-actions">
+    <a id="historyLink" target="_blank" rel="noopener noreferrer" hidden>Open on The RealReal</a>
+    <button type="button" id="historyArchive" hidden>Archive</button>
+  </div>
+  <h3>Refresh history</h3>
+  <p id="historyEmpty" class="muted" hidden>No prices recorded yet.</p>
+  <ol id="historyList" class="history-list" role="list"></ol>
+</dialog>
 <dialog id="snapshotDialog"><div class="dialog-head"><h2>Import price snapshot</h2><button data-close="snapshotDialog" aria-label="Close">✕</button></div><p class="muted">Paste a GraphQL JSON response you have obtained through permitted access. Only IDs already on your active watchlist are updated. The time below is when the prices were observed, not when you import them.</p><form id="snapshotForm"><label class="field">Observation date &amp; time<input id="snapshotTime" type="datetime-local" required></label><label class="field">GraphQL JSON<textarea id="snapshotJson" required placeholder='{"data":{"products":{"edges":[...]}}}'></textarea></label><div class="actions"><button class="primary" type="submit">Save snapshot</button></div></form></dialog>
 <dialog id="settingsDialog"><div class="dialog-head"><h2>API settings</h2><button data-close="settingsDialog" aria-label="Close">✕</button></div><p>The RealReal's consumer GraphQL endpoint is undocumented. The RealReal currently rejects browser requests from this site's GitHub Pages origin. You can still record prices or import GraphQL snapshots.</p><label class="checkline"><input type="checkbox" id="allowApi">I have permission to use this API for my tracker. Enable direct refresh.</label><p class="notice">Manual refresh only. No scheduled requests, credentials, proxy, or automatic retries. If blocked, use the snapshot import for data obtained through permitted access.</p><div class="actions"><button id="saveSettings" class="primary">Save</button></div></dialog>
 <dialog id="manualDialog"><div class="dialog-head"><h2>Record price</h2><button data-close="manualDialog" aria-label="Close">✕</button></div><form id="manualForm"><p id="manualName" class="muted"></p><label class="field">Current price ($)<input id="manualPrice" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" required></label><label class="field">Original listing price ($, optional)<input id="manualOriginal" type="number" inputmode="decimal" min="0" max="99999999" step="0.01"></label><label class="field">Obsessions (optional)<input id="manualLikes" type="number" inputmode="numeric" min="0" step="1"></label><div class="actions"><button class="primary" type="submit">Save today's price</button></div></form></dialog>
@@ -86,13 +121,144 @@ function render(){const active=state.items.filter(p=>!p.archivedAt), archived=st
  const dd=drops(active),digest=$('digestList');digest.replaceChildren();$('digestCount').textContent=dd.length;$('digestNote').textContent=dd.length?'Today vs. last recorded earlier day. Same-day refreshes do not reset the baseline.':active.some(p=>daily(p).some(([d])=>d===day(now())))?'No decreases recorded today against an earlier day.':'Record today’s prices to see daily changes.';
  for(const d of dd){const b=button('','digest-entry',()=>{const item=$('item-'+d.p.id);if(item){item.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});item.classList.add('flash');setTimeout(()=>item.classList.remove('flash'),1800)}});b.append(el('span','',title(d.p)),el('span','green',`−${money(d.old-d.price)}`),el('span','muted',`vs ${dayLabel(d.prior)} ›`));digest.append(b)}
  const list=$('list');list.replaceChildren();if(!active.length)list.append(el('div','empty','No active listings. Tap + to add your first item.'));for(const p of active)list.append(renderItem(p));
- const ar=$('archiveList');ar.replaceChildren();if(!archived.length)ar.append(el('p','muted','Nothing archived yet.'));for(const p of archived){const row=el('div','archived-row'),info=el('div');info.append(el('strong','',title(p)),el('div','muted',`${p.snapshots.length} observations · ${money(latest(p)?.price)}`));row.append(info,button('Restore','smallbtn',()=>changeArchive(p.id,false)));ar.append(row);const wrap=el('div','chart-wrap');wrap.append(chart(p));ar.append(wrap)} }
-function renderItem(p){const card=el('article','item');card.id='item-'+p.id;const r=el('div','item-row'),s=latest(p);const a=el(p.url?'a':'div','product-link');if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',`Open ${title(p)} on The RealReal`)}if(p.image){const img=el('img','photo');img.src=p.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(el('div','photo','◇')));a.append(img)}else a.append(el('div','photo','◇'));const info=el('div','info');if(p.designer)info.append(el('div','designer',p.designer));info.append(el('div','name',listingName(p)));info.append(el('div','metadata',[p.sku||apiProductId(p),s?.likes!=null?`♡ ${s.likes}`:'',s?.availability&&s.availability!=='AVAILABLE'?s.availability:''].filter(Boolean).join(' · ')));a.append(info);const pr=el('div','price');pr.append(el('div','current',money(s?.price)));if(s?.original!=null&&s.original>s.price){pr.append(el('div','original',money(s.original)),el('div','discount',`${Math.round((1-s.price/s.original)*100)}% off`))}if(!s)pr.append(el('div','muted','Not checked'));r.append(a,pr);card.append(r);const w=el('div','chart-wrap'),h=el('div','chart-head');h.append(el('span','',`Price history · ${daily(p).length} day${daily(p).length===1?'':'s'}`));const controls=el('div');controls.append(button('Record','smallbtn',()=>startManual(p)),button('Archive','archive-btn',()=>{if(confirm(`Archive ${title(p)}? All history is retained.`))changeArchive(p.id,true)}));h.append(controls);w.append(h,chart(p));card.append(w);return card}
+ const archive = $('archiveList');
+ archive.replaceChildren();
+ if (!archived.length) archive.append(el('p', 'muted', 'Nothing archived yet.'));
+ for (const p of archived) {
+  const row = el('div', 'archived-row');
+  const trigger = historyTrigger(p, 'archive-history-trigger');
+  trigger.append(el('strong', '', title(p)),
+   el('span', 'muted', `${p.snapshots.length} observations · ${money(latest(p)?.price)}`));
+  row.append(trigger, button('Restore', 'smallbtn', () => changeArchive(p.id, false)));
+  const wrap = el('div', 'chart-wrap');
+  wrap.append(chart(p));
+  archive.append(row, wrap);
+ }
+ const history = $('historyDialog');
+ if (history.open) {
+  const listing = state.items.find(p => p.id === history.dataset.id);
+  if (listing) renderHistory(listing);
+ }
+}
+function historyTrigger(p, cssClass) {
+ const trigger = button('', cssClass, () => {
+  const history = $('historyDialog');
+  history.dataset.id = p.id;
+  renderHistory(p);
+  history.showModal();
+  history.scrollTop = 0;
+ });
+ trigger.setAttribute('aria-haspopup', 'dialog');
+ trigger.setAttribute('aria-label', `View history for ${title(p)}`);
+ return trigger;
+}
+function renderItem(p) {
+ const card = el('article', 'item');
+ card.id = 'item-' + p.id;
+ const row = historyTrigger(p, 'item-row history-trigger');
+ const product = el('span', 'product-link');
+ if (p.image) {
+  const img = el('img', 'photo');
+  img.src = p.image;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => img.replaceWith(el('span', 'photo', '◇')));
+  product.append(img);
+ } else {
+  product.append(el('span', 'photo', '◇'));
+ }
+ const snapshot = latest(p);
+ const info = el('span', 'info');
+ if (p.designer) info.append(el('span', 'designer', p.designer));
+ info.append(el('span', 'name', listingName(p)));
+ const metadata = [
+  p.sku || apiProductId(p),
+  snapshot?.likes != null ? `♡ ${snapshot.likes}` : '',
+  snapshot?.availability !== 'AVAILABLE' ? snapshot?.availability : '',
+ ];
+ info.append(el('span', 'metadata', metadata.filter(Boolean).join(' · ')));
+ product.append(info);
+ const price = el('span', 'price');
+ price.append(el('span', 'current', money(snapshot?.price)));
+ const markdown = markdownLabel(snapshot);
+ if (markdown) price.append(el('span', 'original', money(snapshot.original)), el('span', 'discount', markdown));
+ if (!snapshot) price.append(el('span', 'muted', 'Not checked'));
+ row.append(product, price);
+ const wrap = el('div', 'chart-wrap');
+ const head = el('div', 'chart-head');
+ const days = daily(p).length;
+ head.append(el('span', '', `Price history · ${days} day${days === 1 ? '' : 's'}`),
+  button('Record', 'smallbtn', () => startManual(p)));
+ wrap.append(head, chart(p));
+ card.append(row, wrap);
+ return card;
+}
+function markdownLabel(snapshot) {
+ return snapshot?.original > snapshot?.price
+  ? `${Math.round((1 - snapshot.price / snapshot.original) * 100)}% off`
+  : '';
+}
+const historyTimestamp = new Intl.DateTimeFormat(undefined, {
+ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+ second: '2-digit', timeZoneName: 'short',
+});
+const historySources = {api: 'API refresh', import: 'Imported snapshot', manual: 'Manual entry'};
+function historyEntry(snapshot, prior) {
+ const entry = el('li', 'history-entry');
+ const heading = el('div', 'history-entry-head');
+ const when = el('div');
+ const time = el('time', '', historyTimestamp.format(new Date(snapshot.at)));
+ time.dateTime = snapshot.at;
+ when.append(time, el('p', 'muted', historySources[snapshot.source]));
+ const price = el('div', 'history-entry-price');
+ const difference = prior ? snapshot.price - prior.price : 0;
+ const change = !prior ? 'First recorded' : difference === 0 ? 'Unchanged'
+  : `${difference < 0 ? '−' : '+'}${money(Math.abs(difference))}`;
+ price.append(el('strong', '', money(snapshot.price)), el('p', difference < 0 ? 'muted green' : 'muted', change));
+ heading.append(when, price);
+ entry.append(heading);
+ const details = [
+  snapshot.original != null ? `Original ${money(snapshot.original)}` : '',
+  markdownLabel(snapshot),
+  snapshot.msrp != null ? `Est. retail ${money(snapshot.msrp)}` : '',
+  snapshot.likes != null ? `${snapshot.likes} obsession${snapshot.likes === 1 ? '' : 's'}` : '',
+  snapshot.availability ? `Availability ${snapshot.availability.toLowerCase().replaceAll('_', ' ')}` : '',
+ ].filter(Boolean);
+ if (details.length) entry.append(el('p', 'muted history-data', details.join(' · ')));
+ return entry;
+}
+function renderHistory(p) {
+ $('historyTitle').textContent = title(p);
+ const link = $('historyLink');
+ link.hidden = !p.url;
+ if (p.url) link.href = p.url;
+ else link.removeAttribute('href');
+ const archive = $('historyArchive');
+ archive.hidden = !!p.archivedAt;
+ archive.onclick = () => {
+  if (confirm(`Archive ${title(p)}? All history is retained.`) && changeArchive(p.id, true)) $('historyDialog').close();
+ };
+ $('historyEmpty').hidden = p.snapshots.length > 0;
+ const entries = document.createDocumentFragment();
+ for (let i = p.snapshots.length - 1; i >= 0; i--) {
+  entries.append(historyEntry(p.snapshots[i], p.snapshots[i - 1]));
+ }
+ $('historyList').replaceChildren(entries);
+}
+$('historyDialog').addEventListener('click', event => {
+ const dialog = event.currentTarget;
+ if (event.target !== dialog) return;
+ const {top, bottom, left, right} = dialog.getBoundingClientRect();
+ if (event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right) dialog.close();
+});
 function chart(p){const ds=daily(p),sc=el('div','chart-scroll');sc.tabIndex=0;sc.setAttribute('aria-label','Scrollable daily price history');if(!ds.length){sc.append(el('p','muted','No price observations yet.'));return sc}const w=Math.max(310,56+ds.length*52),h=126,pad=46,right=16,top=13,bottom=28;const vals=ds.map(x=>x[1].price),min=Math.min(...vals),max=Math.max(...vals),gap=Math.max((max-min)*.15,Math.max(max*.025,100)),lo=Math.max(0,min-gap),hi=max+gap;const span=Math.max(hi-lo,1);const x=i=>ds.length===1?pad+20:pad+i*(w-pad-right)/(ds.length-1),y=v=>top+(hi-v)/span*(h-top-bottom);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Price history: ${ds.map(([d,s])=>`${d} ${money(s.price)}`).join(', ')}`);function shape(tag,attrs,txt){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!=null)n.textContent=txt;svg.append(n);return n}for(const v of [hi,(hi+lo)/2,lo]){shape('line',{x1:pad,x2:w-right,y1:y(v),y2:y(v),stroke:'#e6e5df'});shape('text',{x:pad-5,y:y(v)+3,'text-anchor':'end','font-size':10,fill:'#70746d'},'$'+Math.round(v/100))}if(ds.length>1)shape('polyline',{points:ds.map(([,s],i)=>`${x(i)},${y(s.price)}`).join(' '),fill:'none',stroke:'#27644c','stroke-width':2.2,'stroke-linejoin':'round'});ds.forEach(([d,s],i)=>{const c=shape('circle',{cx:x(i),cy:y(s.price),r:3.5,fill:'#27644c'});const t=document.createElementNS(ns,'title');t.textContent=`${dayLabel(d)}: ${money(s.price)}`;c.append(t);shape('text',{x:x(i),y:h-9,'text-anchor':'middle','font-size':9,fill:'#70746d'},dayLabel(d))});sc.append(svg);requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth});return sc}
 function changeArchive(id, arch) {
  const at = now();
  const items = state.items.map(p => p.id === id ? {...p, archivedAt: arch ? at : null, updatedAt: at} : p);
- if (save({...state, items})) show(arch ? 'Listing archived. History retained.' : 'Listing restored.');
+ if (!save({...state, items})) return false;
+ show(arch ? 'Listing archived. History retained.' : 'Listing restored.');
+ return true;
 }
 function normalizeResponse(json, at, source) {
  if (json?.errors?.length) throw Error('GraphQL errors: ' + str(json.errors[0]?.message, 180));
