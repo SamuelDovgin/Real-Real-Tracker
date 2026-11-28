@@ -37,7 +37,6 @@
 .chart-gridline{stroke:var(--line)}
 .chart-tick{fill:var(--muted);font-size:10px}
 .chart-date{fill:var(--muted);font-size:9px}
-.chart-latest{fill:var(--ink);font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
 .archive-history-trigger{flex:1;min-width:0;overflow-wrap:anywhere;border:0;padding:0;text-align:left}
 .history-sheet .dialog-head{position:sticky;top:-20px;background:var(--paper);padding:8px 0;z-index:1}
 .history-sheet .dialog-head button{min-width:44px;min-height:44px}
@@ -529,13 +528,6 @@ function chart(p, days = daily(p)) {
   point.append(shape('title', {}, `${label}: ${money(snapshot.price)}`));
   plot.append(point, shape('text', {class: 'chart-date', x: x(index), y: 117, 'text-anchor': 'middle'}, label));
  });
- const lastIndex = prices.length - 1;
- const lastPrice = prices[lastIndex];
- const single = lastIndex === 0;
- plot.append(shape('text', {
-  class: 'chart-latest', x: x(lastIndex) + (single ? 7 : 0), y: y(lastPrice) - 8,
-  'text-anchor': single ? 'start' : 'end'
- }, money(lastPrice)));
  scroll.append(plot);
  container.append(axis, scroll);
  requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
