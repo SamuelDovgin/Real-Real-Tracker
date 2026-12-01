@@ -4,17 +4,20 @@ One tap copies the watchlist plus a ready-made prompt. Paste it into Gemini, Cha
 
 Status:
 
-1. **Copy AI deal check** in the menu. Built.
+1. **Copy AI deal check**: a menu picker (one by one or all at once) and a button on each listing's panel. Built.
 2. Capture condition and item details on refresh and import. Built.
 3. Paste the assistant's reply back in to show a grade on each card. Not started.
 
 ## Phase 1: Menu → Copy AI deal check (built)
 
-- **Copy AI deal check** sits in the menu directly below **Archive**. One tap builds the text, copies it to the clipboard and closes the menu.
-- Status message: "Copied a deal check for 12 listings. Paste it into Gemini, ChatGPT or Claude with web search on." When some listings have no saved details, it adds "3 have no saved condition details."
-- Every active listing without a Sold badge is included. Archived and sold listings are left out because they can't be bought. Listings with no recorded price are included without price fields.
-- When no listings qualify, nothing is copied and the status explains why.
-- If the clipboard write is refused, a dialog shows the full text with a **Copy text** button. The text can be edited there before copying.
+- **Copy AI deal check** sits in the menu directly below **Archive**. It opens a picker with two options side by side, and tapping one copies that version:
+  - **One by one:** the assistant researches one listing per reply and ends each reply with the ranking so far. You reply "continue" for the next.
+  - **All at once:** every listing in one reply, each researched as deeply as a single listing would be. It's slower and works best in the assistant's deep research mode.
+- The chosen option turns green, and a confirmation appears: "Copied the one-by-one check for 12 listings. Paste it into your AI assistant." When some listings have no saved details, it adds "3 have no saved condition details." Both options compare against the check from before the picker opened, so copying both gives the same baseline.
+- Each listing's panel has its own **Copy AI deal check** button for checking just that item. It copies straight away, with no picker, and confirms in the panel. It's hidden on sold listings. A single-listing check reports changes since the last full check but doesn't move that date.
+- Every active listing without a Sold badge is included in the menu version. Archived and sold listings are left out because they can't be bought. Listings with no recorded price are included without price fields.
+- When no listings qualify, the picker doesn't open and the status explains why.
+- If the clipboard write is refused, the dialog shows the full text with a **Copy text** button. The text can be edited there before copying.
 - The menu notice says that pasting shares listings and desired prices with the AI service.
 
 ## What gets copied
@@ -25,7 +28,8 @@ The text is the prompt below followed by the listings as JSON. Prices go from ce
 |---|---|---|
 | `id` | listing `id` | Lets phase 3 match grades back to cards |
 | `brand`, `item` | `designer`, `listingName()` | |
-| `link`, `photo` | `url`, `image` | |
+| `link` | `url` | |
+| `photos` | `images`, or `image` for listings saved before photos were kept | Up to 5 RealReal photo links, to identify the model and see condition |
 | `sku` | `sku` | |
 | `price`, `priceCheckedOn` | latest priced snapshot | |
 | `priceAtLastCheck` | latest priced snapshot at or before the previous copy | Only after a deal check has been copied |
