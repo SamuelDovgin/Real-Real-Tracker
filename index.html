@@ -12,7 +12,9 @@
 .refresh-skipped p{margin:2px 0 0}
 #refreshSkipped h3{font-size:15px;margin:16px 0 0}
 
-.sold-digest{margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.digest-group{margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.desired-digest-price{text-align:right;flex-shrink:0}
+.desired-digest-price small{display:block;font-size:12px;line-height:1.35}
 .sold-digest-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .sold-digest-link{flex:1;min-width:0;min-height:44px;padding:8px 0;border:0;border-radius:0;background:transparent;text-align:left;overflow-wrap:anywhere}
 .item.is-sold{background:#fbeceb;border-color:#dfa9a5}
@@ -44,6 +46,12 @@
 .history-actions{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .history-actions a{color:var(--green);font-weight:600;text-decoration:underline;padding:10px 0;min-height:44px}
 .history-actions button{margin-left:auto}
+.desired-price-form{border-block:1px solid var(--line);padding:12px 0;margin-bottom:16px}
+.desired-price-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.desired-price-controls .field{margin:0}
+.desired-price-controls input{height:44px;padding:8px 12px}
+.desired-price-form .status{margin:8px 0 0}
+.desired-price-form .status:empty{margin:0;padding:0}
 .history-sheet h3{font-size:16px;margin:0}
 .history-list{list-style:none;padding:0;margin:8px 0 0}
 .history-entry{border-top:1px solid var(--line);padding:12px 0}
@@ -61,9 +69,13 @@
 <main><div id="status" class="status" hidden><span id="statusMessage" role="status"></span><button id="refreshResult" class="smallbtn" type="button" aria-haspopup="dialog" hidden>View details</button></div>
 <section class="digest" aria-labelledby="dailyDigestTitle">
   <div class="eyebrow" id="dailyDigestTitle">Daily digest</div>
-  <section class="sold-digest" id="soldDigest" aria-labelledby="soldDigestTitle" hidden>
+  <section class="digest-group" id="soldDigest" aria-labelledby="soldDigestTitle" hidden>
     <div class="digest-top"><h2 id="soldDigestTitle">Sold items</h2></div>
     <div id="soldDigestList"></div>
+  </section>
+  <section class="digest-group" id="desiredDigest" aria-labelledby="desiredDigestTitle" hidden>
+    <h2 id="desiredDigestTitle">Desired prices met</h2>
+    <div id="desiredDigestList"></div>
   </section>
   <div class="digest-top"><h2 id="digestTitle">Price drops</h2><span id="digestCount" class="pill">0</span></div>
   <p class="muted" id="digestNote"></p><div id="digestList"></div>
@@ -93,6 +105,14 @@
     <button type="button" id="historyArchive" class="archive-action">Archive</button>
   </div>
   <p class="status error" id="historyArchiveError" role="alert" hidden></p>
+  <form id="desiredPriceForm" class="desired-price-form">
+    <div class="desired-price-controls">
+      <label class="field">Desired price ($)<input id="desiredPrice" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" aria-describedby="desiredPriceHelp"></label>
+      <button type="submit" aria-label="Save desired price">Save</button>
+    </div>
+    <p class="muted" id="desiredPriceHelp">See this item in the daily digest when its latest recorded price is at or below your desired price. Leave blank and save to clear.</p>
+    <p class="status" id="desiredPriceStatus" role="status"></p>
+  </form>
   <h3>Refresh history</h3>
   <p id="historyEmpty" class="muted" hidden>No observations recorded yet.</p>
   <ol id="historyList" class="history-list" role="list"></ol>
@@ -166,6 +186,11 @@ function cleanItem(p) {
  const url = safeUrl(p.url);
  const slug = listingSlug(url);
  if (!isProductId(p.id) && (!slug || p.id !== `url:${slug}`)) return null;
+ const updatedAt = dateOk(p.updatedAt) ? new Date(p.updatedAt).toISOString() : now();
+ const desiredPrice = cents(p.desiredPrice);
+ // A timestamp on a null price records an explicit clear, including in backups.
+ const desiredPriceUpdatedAt = (desiredPrice != null || p.desiredPrice === null) && dateOk(p.desiredPriceUpdatedAt)
+  ? new Date(p.desiredPriceUpdatedAt).toISOString() : desiredPrice != null ? updatedAt : null;
  return {
   id: String(p.id),
   name: str(p.name, 200),
@@ -175,7 +200,9 @@ function cleanItem(p) {
   image: safeUrl(p.image, true),
   addedAt: dateOk(p.addedAt) ? new Date(p.addedAt).toISOString() : now(),
   archivedAt: dateOk(p.archivedAt) ? new Date(p.archivedAt).toISOString() : null,
-  updatedAt: dateOk(p.updatedAt) ? new Date(p.updatedAt).toISOString() : now(),
+  updatedAt,
+  desiredPrice,
+  desiredPriceUpdatedAt,
   snapshots: mergeSnapshots([], Array.isArray(p.snapshots) ? p.snapshots : []),
  };
 }
@@ -304,11 +331,29 @@ function renderSoldDigest(active, soldDates) {
   list.append(row);
  }
 }
+function renderDesiredDigest(items, today) {
+ const list = $('desiredDigestList');
+ list.replaceChildren();
+ for (const p of items) {
+  if (p.desiredPrice == null) continue;
+  const snapshot = latest(p);
+  if (!snapshot || snapshot.price > p.desiredPrice) continue;
+  const recordedDay = day(snapshot.at);
+  const entry = button('', 'digest-entry', () => jumpToListing(p));
+  const prices = el('span', 'desired-digest-price');
+  prices.append(el('strong', 'green', money(snapshot.price)), el('small', 'muted', `Target ${money(p.desiredPrice)}`));
+  if (recordedDay !== today) prices.append(el('small', 'muted', `Recorded ${dayLabel(recordedDay)}`));
+  entry.append(el('span', '', title(p)), prices);
+  list.append(entry);
+ }
+ $('desiredDigest').hidden = !list.childElementCount;
+}
 function render(){const active=state.items.filter(p=>!p.archivedAt), archived=state.items.filter(p=>p.archivedAt);$('count').textContent=`${active.length} active`;$('archiveCount').textContent=`(${archived.length})`;$('refreshHint').hidden=!!state.lastRefresh;$('lastRefresh').hidden=!state.lastRefresh;$('lastRefresh').textContent=state.lastRefresh?'Refreshed '+new Date(state.lastRefresh).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ›':'';$('refresh').disabled=busy;$('refresh').textContent=busy?'Refreshing…':'↻ Refresh';
  const soldDates = new Map(state.items.map(p => [p.id, soldSince(p)]));
  renderSoldDigest(active, soldDates);
  const today = day(now());
  const priceWatch = active.filter(p => !soldDates.get(p.id));
+ renderDesiredDigest(priceWatch, today);
  const dd=drops(priceWatch, today),digest=$('digestList');digest.replaceChildren();$('digestCount').textContent=dd.length;$('digestNote').textContent=dd.length?'Today vs. last recorded earlier day. Same-day refreshes do not reset the baseline.':priceWatch.some(p=>daily(p).some(([d])=>d===today))?'No decreases recorded today against an earlier day.':'Record today’s prices to see daily changes.';
  for(const d of dd){const b=button('','digest-entry',()=>jumpToListing(d.p));b.append(el('span','',title(d.p)),el('span','green',`−${money(d.old-d.price)}`),el('span','muted',`vs ${dayLabel(d.prior)} ›`));digest.append(b)}
  const list=$('list');list.replaceChildren();if(!active.length)list.append(el('div','empty','No active listings. Tap + to add your first item.'));for(const p of active)list.append(renderItem(p, Boolean(soldDates.get(p.id))));
@@ -339,10 +384,13 @@ function historyTrigger(p, cssClass, sold) {
   const history = $('historyDialog');
   history.dataset.id = p.id;
   $('historyArchiveError').hidden = true;
+  $('desiredPrice').value = p.desiredPrice == null ? '' : (p.desiredPrice / 100).toFixed(2);
+  showDesiredPriceStatus('');
   renderHistory(p);
   history.showModal();
   history.scrollTop = 0;
  });
+ trigger.id = 'history-trigger-' + p.id;
  trigger.setAttribute('aria-haspopup', 'dialog');
  trigger.setAttribute('aria-label', `View history for ${title(p)}${sold ? ', sold' : ''}`);
  return trigger;
@@ -459,6 +507,30 @@ function renderHistory(p) {
  }
  $('historyList').replaceChildren(entries);
 }
+function showDesiredPriceStatus(message, error = false) {
+ const status = $('desiredPriceStatus');
+ status.classList.toggle('error', error);
+ status.textContent = message;
+}
+$('desiredPrice').oninput = () => showDesiredPriceStatus('');
+$('desiredPriceForm').onsubmit = event => {
+ event.preventDefault();
+ const input = $('desiredPrice');
+ const listing = state.items.find(p => p.id === $('historyDialog').dataset.id);
+ if (!listing || !input.reportValidity()) return;
+ const desiredPrice = input.value === '' ? null : Math.round(input.valueAsNumber * 100);
+ if (desiredPrice !== listing.desiredPrice) {
+  const desiredPriceUpdatedAt = now();
+  const items = state.items.map(p => p === listing ? {...p, desiredPrice, desiredPriceUpdatedAt} : p);
+  if (!save({...state, items}, message => showDesiredPriceStatus(message, true))) return;
+ }
+ input.value = desiredPrice == null ? '' : (desiredPrice / 100).toFixed(2);
+ showDesiredPriceStatus(desiredPrice == null ? 'Desired price cleared.' : 'Desired price saved.');
+};
+$('historyDialog').addEventListener('close', event => {
+ const dialog = event.currentTarget;
+ if (!dialog.open) $('history-trigger-' + dialog.dataset.id)?.focus({preventScroll: true});
+});
 $('historyDialog').addEventListener('click', event => {
  const dialog = event.currentTarget;
  if (event.target !== dialog) return;
@@ -718,6 +790,7 @@ function sameListing(a, b) {
 }
 function mergeListings(old, incoming) {
  const [newer, older] = incoming.updatedAt > old.updatedAt ? [incoming, old] : [old, incoming];
+ const desired = (incoming.desiredPriceUpdatedAt || '') > (old.desiredPriceUpdatedAt || '') ? incoming : old;
  return {
   ...newer,
   id: isProductId(old.id) ? old.id : incoming.id,
@@ -727,6 +800,8 @@ function mergeListings(old, incoming) {
   url: newer.url || older.url,
   image: newer.image || older.image,
   addedAt: old.addedAt < incoming.addedAt ? old.addedAt : incoming.addedAt,
+  desiredPrice: desired.desiredPrice,
+  desiredPriceUpdatedAt: desired.desiredPriceUpdatedAt,
   snapshots: mergeSnapshots(old.snapshots, incoming.snapshots),
  };
 }
