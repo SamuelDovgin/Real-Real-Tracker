@@ -13,6 +13,9 @@
 #refreshSkipped h3{font-size:15px;margin:16px 0 0}
 
 .digest-group{margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#desiredDigest{margin-top:14px}
+.digest-entry.is-target-met{background:var(--pale);padding-inline:8px}
+.digest-target-note{display:block;font-size:12px;line-height:1.35;margin-top:3px}
 .desired-digest-price{text-align:right;flex-shrink:0}
 .desired-digest-price small{display:block;font-size:12px;line-height:1.35}
 .sold-digest-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
@@ -73,12 +76,12 @@
     <div class="digest-top"><h2 id="soldDigestTitle">Sold items</h2></div>
     <div id="soldDigestList"></div>
   </section>
-  <section class="digest-group" id="desiredDigest" aria-labelledby="desiredDigestTitle" hidden>
+  <div class="digest-top"><h2 id="digestTitle">Price drops</h2><span id="digestCount" class="pill">0</span></div>
+  <p class="muted" id="digestNote"></p><div id="digestList"></div>
+  <section id="desiredDigest" aria-labelledby="desiredDigestTitle" hidden>
     <h2 id="desiredDigestTitle">Desired prices met</h2>
     <div id="desiredDigestList"></div>
   </section>
-  <div class="digest-top"><h2 id="digestTitle">Price drops</h2><span id="digestCount" class="pill">0</span></div>
-  <p class="muted" id="digestNote"></p><div id="digestList"></div>
 </section>
 <section><div class="section-head"><h2>Watchlist</h2><span id="count" class="muted"></span></div><div id="list"></div></section></main>
 <button class="fab" id="add" aria-label="Add listing">+</button>
@@ -110,7 +113,7 @@
       <label class="field">Desired price ($)<input id="desiredPrice" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" aria-describedby="desiredPriceHelp"></label>
       <button type="submit" aria-label="Save desired price">Save</button>
     </div>
-    <p class="muted" id="desiredPriceHelp">See this item in the daily digest when its latest recorded price is at or below your desired price. Leave blank and save to clear.</p>
+    <p class="muted" id="desiredPriceHelp">The daily digest shows every price drop and stars drops at or below your desired price. Leave blank and save to clear.</p>
     <p class="status" id="desiredPriceStatus" role="status"></p>
   </form>
   <h3>Refresh history</h3>
@@ -331,13 +334,15 @@ function renderSoldDigest(active, soldDates) {
   list.append(row);
  }
 }
+function meetsDesiredPrice(p, price) {
+ return p.desiredPrice != null && price != null && price <= p.desiredPrice;
+}
 function renderDesiredDigest(items, today) {
  const list = $('desiredDigestList');
  list.replaceChildren();
  for (const p of items) {
-  if (p.desiredPrice == null) continue;
   const snapshot = latest(p);
-  if (!snapshot || snapshot.price > p.desiredPrice) continue;
+  if (!meetsDesiredPrice(p, snapshot?.price)) continue;
   const recordedDay = day(snapshot.at);
   const entry = button('', 'digest-entry', () => jumpToListing(p));
   const prices = el('span', 'desired-digest-price');
@@ -348,14 +353,38 @@ function renderDesiredDigest(items, today) {
  }
  $('desiredDigest').hidden = !list.childElementCount;
 }
+function renderPriceDigest(items, today) {
+ const priceDrops = drops(items, today);
+ const list = $('digestList');
+ list.replaceChildren();
+ $('digestCount').textContent = priceDrops.length;
+ $('digestNote').textContent = priceDrops.length
+  ? 'Today vs. last recorded earlier day. Same-day refreshes do not reset the baseline.'
+  : items.some(p => daily(p).some(([date]) => date === today))
+   ? 'No decreases recorded today against an earlier day.' : 'Record today’s prices to see daily changes.';
+ for (const {p, old, price, prior} of priceDrops) {
+  const entry = button('', 'digest-entry', () => jumpToListing(p));
+  const name = el('span', '', title(p));
+  if (meetsDesiredPrice(p, price)) {
+   entry.classList.add('is-target-met');
+   const note = el('small', 'green digest-target-note');
+   const star = el('span', '', '★');
+   star.setAttribute('aria-hidden', 'true');
+   note.append(star, ` Desired price met · ${money(price)} (target ${money(p.desiredPrice)})`);
+   name.append(note);
+  }
+  entry.append(name, el('span', 'green', `−${money(old - price)}`), el('span', 'muted', `vs ${dayLabel(prior)} ›`));
+  list.append(entry);
+ }
+ const dropped = new Set(priceDrops.map(({p}) => p.id));
+ renderDesiredDigest(items.filter(p => !dropped.has(p.id)), today);
+}
 function render(){const active=state.items.filter(p=>!p.archivedAt), archived=state.items.filter(p=>p.archivedAt);$('count').textContent=`${active.length} active`;$('archiveCount').textContent=`(${archived.length})`;$('refreshHint').hidden=!!state.lastRefresh;$('lastRefresh').hidden=!state.lastRefresh;$('lastRefresh').textContent=state.lastRefresh?'Refreshed '+new Date(state.lastRefresh).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ›':'';$('refresh').disabled=busy;$('refresh').textContent=busy?'Refreshing…':'↻ Refresh';
  const soldDates = new Map(state.items.map(p => [p.id, soldSince(p)]));
  renderSoldDigest(active, soldDates);
  const today = day(now());
  const priceWatch = active.filter(p => !soldDates.get(p.id));
- renderDesiredDigest(priceWatch, today);
- const dd=drops(priceWatch, today),digest=$('digestList');digest.replaceChildren();$('digestCount').textContent=dd.length;$('digestNote').textContent=dd.length?'Today vs. last recorded earlier day. Same-day refreshes do not reset the baseline.':priceWatch.some(p=>daily(p).some(([d])=>d===today))?'No decreases recorded today against an earlier day.':'Record today’s prices to see daily changes.';
- for(const d of dd){const b=button('','digest-entry',()=>jumpToListing(d.p));b.append(el('span','',title(d.p)),el('span','green',`−${money(d.old-d.price)}`),el('span','muted',`vs ${dayLabel(d.prior)} ›`));digest.append(b)}
+ renderPriceDigest(priceWatch, today);
  const list=$('list');list.replaceChildren();if(!active.length)list.append(el('div','empty','No active listings. Tap + to add your first item.'));for(const p of active)list.append(renderItem(p, Boolean(soldDates.get(p.id))));
  const archive = $('archiveList');
  archive.replaceChildren();
