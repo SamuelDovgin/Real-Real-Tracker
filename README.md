@@ -24,7 +24,9 @@ GitHub Pages serves the files from `main` at `/ (root)`. Keep browser session ca
   Paste the text into Gemini, ChatGPT or Claude with web search on. The assistant grades each price from S to F against sold prices for comparable items, with links.
   - Comps are labeled by tier: exact model, same brand in a similar style, or other brands. Fair value comes from the exact model whenever any sales exist.
   - A new-with-tags sale is a ceiling for a used item, and a worn one is a floor.
-  - Each listing carries a Poshmark sold-listings search link, because eBay's sold filter needs a login.
+  - Each listing carries two Poshmark sold-listings search links, one for brand and name and one for the brand alone, because eBay's sold filter needs a login. The links are ready-made because AI browsers often refuse links they build themselves.
+  - With only a new-with-tags sale, the assistant sizes the discount for wear from real used sales instead of guessing.
+  - Price targets include the markdown from RealReal's original price needed to reach them.
   - When the listing text and photos disagree, the photos win.
   - Confidence depends on how many sales of the exact model it found, and Low is a last resort.
 
