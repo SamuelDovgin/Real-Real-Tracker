@@ -49,12 +49,7 @@
 .history-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px}
 .history-actions a{color:var(--green);font-weight:600;text-decoration:underline;padding:10px 0;min-height:44px}
 .history-buttons{display:flex;gap:8px;margin-left:auto}
-.listing-details>.deep-dive{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.deep-dive h4{margin:0 0 4px;font-size:14px}
-.deep-dive p.muted{margin:0 0 10px}
-.deep-dive .status{margin:10px 0 0}
-.deep-dive summary{margin-top:10px;cursor:pointer;color:var(--green);font-size:13px;font-weight:600}
-.deep-dive pre{margin:8px 0 0;max-height:45dvh;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45;user-select:text;-webkit-user-select:text}
+#historyDealCheckStatus{margin:-8px 0 16px}
 .desired-price-form{border-block:1px solid var(--line);padding:12px 0;margin-bottom:16px}
 .desired-price-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .desired-price-controls .field{margin:0}
@@ -143,9 +138,11 @@
   <div class="history-actions">
     <a id="historyLink" target="_blank" rel="noopener noreferrer" hidden>Open on The RealReal</a>
     <div class="history-buttons">
+      <button type="button" id="historyDealCheck" aria-label="Copy AI deep dive for this listing">AI deep dive</button>
       <button type="button" id="historyArchive" class="archive-action">Archive</button>
     </div>
   </div>
+  <p class="status" id="historyDealCheckStatus" role="status" hidden></p>
   <p class="status error" id="historyArchiveError" role="alert" hidden></p>
   <form id="desiredPriceForm" class="desired-price-form">
     <div class="desired-price-controls">
@@ -158,13 +155,6 @@
   <section class="listing-details" aria-labelledby="historyDetailsTitle">
     <h3 id="historyDetailsTitle">Condition &amp; details</h3>
     <div id="historyDetails"></div>
-    <div class="deep-dive" aria-labelledby="historyDeepDiveTitle" role="group">
-      <h4 id="historyDeepDiveTitle">AI deep dive</h4>
-      <p class="muted" id="historyDeepDiveNote"></p>
-      <button type="button" id="historyDealCheck">Copy AI deep dive</button>
-      <p class="status" id="historyDealCheckStatus" role="status" hidden></p>
-      <details id="historyDealCheckPreview"><summary>Show the prompt</summary><pre id="historyDealCheckText"></pre></details>
-    </div>
   </section>
   <h3>Refresh history</h3>
   <p id="historyEmpty" class="muted" hidden>No observations recorded yet.</p>
@@ -591,7 +581,6 @@ function historyTrigger(p, cssClass, sold) {
   history.dataset.id = p.id;
   $('historyArchiveError').hidden = true;
   $('historyDealCheckStatus').hidden = true;
-  $('historyDealCheckPreview').open = false;
   $('desiredPrice').value = p.desiredPrice == null ? '' : (p.desiredPrice / 100).toFixed(2);
   showDesiredPriceStatus('');
   renderHistory(p);
@@ -709,11 +698,7 @@ function renderHistory(p) {
   if (changeArchive(p.id, shouldArchive)) $('historyDialog').close();
  };
  // Every listing gets a deep dive, including archived and sold ones. A sold listing is graded at its last price before the sale.
- $('historyDeepDiveNote').textContent = soldSince(p)
-  ? 'A prompt that researches just this listing in depth, finds its closest comps and grades the last price before it sold on the same S-to-F scale, so you can see whether it was worth it.'
-  : 'A prompt that researches just this listing in depth, finds its closest comps and grades the price on the same S-to-F scale as the deal check.';
  $('historyDealCheck').onclick = () => copyListingDealCheck(p);
- $('historyDealCheckText').textContent = buildDealCheck([p]).text;
  renderDetails(p.details);
  $('historyEmpty').hidden = p.snapshots.length > 0;
  const entries = document.createDocumentFragment();
@@ -1262,24 +1247,20 @@ function copyDealCheck(mode) {
  save({...state, lastDealCheck: now()});
 }
 // A listing's panel copies a deep dive on just that listing. It reports changes since the last full check and doesn't move it.
-// If copying is refused, the prompt opens below the button, selected, to copy by hand.
+// If copying is refused, the deal check dialog opens with the prompt to copy by hand.
 function copyListingDealCheck(p) {
  const {missing, text} = buildDealCheck([p]);
- const status = $('historyDealCheckStatus');
  copyText(text, () => {
+  const status = $('historyDealCheckStatus');
   status.textContent = 'Copied the AI deep dive. Paste it into Gemini, ChatGPT or Claude with web search on.'
    + (missing ? ' This listing has no saved condition details.' : '');
   status.hidden = false;
  }, () => {
-  const preview = $('historyDealCheckPreview');
-  $('historyDealCheckText').textContent = text;
-  preview.open = true;
-  const range = document.createRange();
-  range.selectNodeContents($('historyDealCheckText'));
-  getSelection().removeAllRanges();
-  getSelection().addRange(range);
-  status.textContent = "This browser didn't allow automatic copying. The prompt is open below: select it and copy it.";
-  status.hidden = false;
+  $('dealCheckText').value = text;
+  $('dealCheckChoice').hidden = true;
+  $('dealCheckFallback').hidden = false;
+  $('dealCheckStatus').hidden = true;
+  open('dealCheckDialog');
  });
 }
 $('dealCheck').onclick = openDealCheck;

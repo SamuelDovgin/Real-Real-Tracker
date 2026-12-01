@@ -14,10 +14,10 @@ Status:
   - **One by one:** the assistant researches one listing per reply and ends each reply with the ranking so far. You reply "continue" for the next.
   - **All at once:** every listing in one reply, each researched as deeply as a single listing would be. It's slower and works best in the assistant's deep research mode.
 - The chosen option turns green, and a confirmation appears: "Copied the one-by-one check for 12 listings. Paste it into your AI assistant." When some listings have no saved details, it adds "3 have no saved condition details." Both options compare against the check from before the picker opened, so copying both gives the same baseline.
-- Every listing's panel has an **AI deep dive** at the end of its **Condition & details** section. That covers active, archived and sold listings.
-  - **Copy AI deep dive** copies straight away, with no picker, and confirms in the panel.
-  - **Show the prompt** expands the full text to read or select. If copying is refused, the prompt opens there already selected.
-  - The deep dive asks for exhaustive research on that one item: at least five close comps (three of them sold) when they exist, the exact piece's earlier listings or sales, and its original retail and season. It also asks for the exact model and how it was identified, a full comps table, and the price that would earn a B, an A and an S.
+- Every listing's panel has a simple **AI deep dive** button next to **Archive**. That covers active, archived and sold listings.
+  - It copies straight away, with no picker, and confirms under the buttons.
+  - If copying is refused, the deal check dialog opens with the prompt to copy by hand, without the picker.
+  - The deep dive asks for exhaustive research on that one item: at least five exact-model comps (three of them sold) when they exist, the exact piece's earlier listings or sales, and its original retail and season. It also asks for the exact model and how it was identified, a full comps table, and the price that would earn a B, an A and an S.
   - For a sold listing, it grades the last listed price before the sale, so you can see whether it was worth it. The verdicts become Worth it, Fair price and Not worth it, and the repeat-check section is left out.
   - A deep dive reports changes since the last full check but doesn't move that date.
 - Every active listing without a Sold badge is included in the menu version. Archived and sold listings are left out because they can't be bought. Listings with no recorded price are included without price fields.
@@ -228,8 +228,8 @@ The goal is to show a grade on each watchlist card. Without a server, this works
 - In `index.html`, the deal check code sits beside `exportData()`:
   - `buildDealCheck()`, `dealCheckListing()` and `dealCheckText(listings, since, mode)` build the text.
   - `openDealCheck()` opens the picker, and `copyDealCheck(mode)` copies one option.
-  - `copyListingDealCheck()` copies a listing's deep dive, and `renderHistory()` fills its preview.
-  - `copyText(text, copied, fallback)` handles the clipboard. The picker's fallback shows a copy box under the options, and the deep dive's fallback opens its preview, selected.
+  - `copyListingDealCheck()` copies a listing's deep dive, and `renderHistory()` wires its button.
+  - `copyText(text, copied, fallback)` handles the clipboard. The picker's fallback shows a copy box under the options. The deep dive's fallback opens the same dialog with the picker hidden.
 - The detail helpers sit above `isProductId()`: `responseDetails()`, `cleanDetails()`, `conditionSummary()` and `detailRows()`.
 - The text is built synchronously inside the tap handler, then `navigator.clipboard.writeText()` runs. Safari only allows a clipboard write during the tap.
 - The deal check makes no network requests.
@@ -249,7 +249,7 @@ Checked in Chromium on localhost with synthetic listings:
 - The first copy says there's no earlier check. After that, the next copy states the date of the last one, gives each listing's price at that copy, and marks listings added since. Backups carry the last check time, and merging keeps the later one.
 - A run of observations with a promotion, then none, then a different one, then a manual entry produces the right list. That is two dated runs, a "none" in between, and "not checked" entries that don't break anything. Ended promotions stay visible in the refresh history. An older out-of-order import adds its promotion to history without replacing newer details. Backups keep "none" and "not checked" apart.
 - The picker shows both options side by side at iPhone width. The chosen option is marked, and the copied text matches it. Both copies use the check from before the picker opened. A refused clipboard write shows the text with the options still available.
-- The AI deep dive appears in Condition & details on active, archived and sold listings, with wording that fits each. Copying confirms in the panel and leaves the full-list check date alone. A refused copy opens the preview with the prompt selected.
+- The **AI deep dive** button sits next to Archive on active, archived and sold listings. At iPhone width, the two buttons wrap together under the "Open on The RealReal" link. Copying confirms under the buttons and leaves the full-list check date alone. A refused copy opens the deal check dialog with the deep-dive text and no picker.
 - All four v8 versions (one by one, all at once, deep dive, deep dive sold) contain the comp tiers, the Poshmark and eBay guidance, the valuation bounds, the photos-over-text rule, the narrower dealbreaker and the exact-model confidence scale. None of the old wording remains.
 - `poshmarkSoldSearch` drops a brand that the name already starts with and is left out for ID-only listings. A live check of the Lucasheva link on Poshmark showed the $250 Barbara sale among its results.
 - The sold deep dive says when the item sold and its last listed price. It grades that price, uses the Worth it, Fair price and Not worth it verdicts, leaves out repeat checks, and includes `soldOn`. The active and archived deep dives grade today's price and keep repeat checks. The list prompts don't include the deep-dive instructions.
