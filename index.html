@@ -186,6 +186,8 @@ function cleanSnapshot(s) {
   at: new Date(s.at).toISOString(), price, availability,
   original: cents(s.original), msrp: cents(s.msrp), likes: cents(s.likes),
   source: ['api', 'manual', 'import'].includes(s.source) ? s.source : 'import',
+  // null means the response had no promotion. A missing key means it wasn't checked, as with manual entries.
+  ...(Object.hasOwn(s, 'promotion') ? {promotion: cleanPromotion(s.promotion)} : {}),
  };
 }
 // Condition and item details live on the listing, not on snapshots, because they rarely change.
@@ -231,6 +233,9 @@ function cleanPromotion(p) {
  const promotion = {label: str(p.label, 200).trim(), code: str(p.code, 60).trim(), price: cents(p.price)};
  return promotion.label || promotion.code || promotion.price != null ? promotion : null;
 }
+function responsePromotion(p) {
+ return p ? cleanPromotion({label: p.label, code: p.code, price: p.newPrice?.usdCents}) : null;
+}
 function cleanDetails(d) {
  if (!d || typeof d !== 'object' || !dateOk(d.at)) return null;
  const details = {
@@ -250,10 +255,12 @@ function cleanDetails(d) {
 // Saved details survive responses that leave a field out or return it empty.
 // Promotions are the exception: a response that includes promotion replaces it, so ended offers clear.
 function responseDetails(product, saved, at) {
- const next = {...(saved ?? {attributes: []}), at};
+ // A response older than the saved details, such as an out-of-order import, only fills gaps.
+ const older = saved != null && saved.at > at;
+ const next = {...(saved ?? {attributes: []}), at: older ? saved.at : at};
  let found = false;
  const keep = (key, value) => {
-  if (value) {
+  if (value && !(older && next[key])) {
    next[key] = value;
    found = true;
   }
@@ -262,18 +269,18 @@ function responseDetails(product, saved, at) {
  keep('description', htmlText(product.description, 4000));
  keep('category', deepestTaxon(product.taxons));
  keep('returnPolicy', htmlText(product.returnPolicy?.description, 1000));
- if (typeof product.returnPolicy?.returnable === 'boolean') {
+ if (typeof product.returnPolicy?.returnable === 'boolean' && !(older && next.returnable != null)) {
   next.returnable = product.returnPolicy.returnable;
   found = true;
  }
  const attributes = mergeAttributes(cleanAttributes(product.attributes), componentAttributes(product.components));
  if (attributes.length) {
-  next.attributes = mergeAttributes(next.attributes ?? [], attributes);
+  const kept = next.attributes ?? [];
+  next.attributes = older ? mergeAttributes(attributes, kept) : mergeAttributes(kept, attributes);
   found = true;
  }
- if (Object.hasOwn(product, 'promotion')) {
-  const p = product.promotion;
-  next.promotion = p ? {label: p.label, code: p.code, price: p.newPrice?.usdCents} : null;
+ if (Object.hasOwn(product, 'promotion') && !older) {
+  next.promotion = responsePromotion(product.promotion);
   found = true;
  }
  return found ? cleanDetails(next) : saved;
@@ -354,7 +361,9 @@ function mergeSnapshots(a, b) {
   const details = incoming.price == null && previous.price != null ? previous : incoming;
   const availability = confirmedAvailability(previous.availability) && !confirmedAvailability(incoming.availability)
    ? previous.availability : incoming.availability || previous.availability;
-  map.set(incoming.at, {...details, availability});
+  const other = details === incoming ? previous : incoming;
+  const promotion = !Object.hasOwn(details, 'promotion') && Object.hasOwn(other, 'promotion') ? {promotion: other.promotion} : {};
+  map.set(incoming.at, {...details, availability, ...promotion});
  }
  return [...map.values()].sort((a, b) => a.at.localeCompare(b.at));
 }
@@ -641,6 +650,7 @@ function historyEntry(snapshot, prior) {
  const details = [
   snapshot.original != null ? `Original ${money(snapshot.original)}` : '',
   markdownLabel(snapshot),
+  snapshot.promotion ? `Promotion: ${promotionText(snapshot.promotion)}` : '',
   snapshot.msrp != null ? `Est. retail ${money(snapshot.msrp)}` : '',
   snapshot.likes != null ? `${snapshot.likes} obsession${snapshot.likes === 1 ? '' : 's'}` : '',
   snapshot.availability.replaceAll('_', ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase()),
@@ -914,6 +924,8 @@ function normalizeResponse(json, at, source, requested) {
    msrp: cents(product.price?.msrp?.usdCents),
    likes: cents(product.obsessionCount),
   };
+  // Promotions come and go, so each observation keeps the one it saw. Ended offers stay in history.
+  if (Object.hasOwn(product, 'promotion')) snapshot.promotion = responsePromotion(product.promotion);
   if (price != null) n++;
   else {
    availabilityOnly++;
@@ -994,12 +1006,32 @@ function priceHistoryText(p) {
  const last = days.at(-1)?.[0];
  return last && last !== changes.at(-1)[0] ? `${text} (unchanged through ${last})` : text;
 }
+// Each promotion seen on this listing, with the dates it was seen. Back-to-back sightings of the same offer form one run.
+function promotionRuns(p) {
+ const runs = [];
+ let running = false;
+ for (const s of p.snapshots) {
+  if (!Object.hasOwn(s, 'promotion')) continue;
+  const text = s.promotion ? promotionText(s.promotion) : '';
+  const last = runs.at(-1);
+  if (!text) running = false;
+  else if (running && last.text === text) last.to = day(s.at);
+  else {
+   runs.push({text, from: day(s.at), to: day(s.at)});
+   running = true;
+  }
+ }
+ return runs.map(({text, from, to}) => `${text} (seen ${from === to ? from : `${from} to ${to}`})`);
+}
 // since: when the previous deal check was copied, so the assistant can report what changed.
 function dealCheckListing(p, since) {
  const s = latest(p), d = p.details;
  const dollars = c => c == null ? null : c / 100;
  const {grade, notes} = conditionSummary(d);
  const attributes = detailRows(d);
+ const promotions = promotionRuns(p);
+ // Listings saved before observations kept promotions only have the current one in details.
+ if (!promotions.length && d?.promotion) promotions.push(`${promotionText(d.promotion)} (seen ${day(d.at)})`);
  const fields = {
   id: p.id,
   brand: p.designer,
@@ -1021,7 +1053,7 @@ function dealCheckListing(p, since) {
   category: d?.category,
   returns: d?.returnable == null ? null : d.returnable ? 'Returnable' : 'Final sale',
   returnPolicy: d?.returnPolicy,
-  promotion: d?.promotion ? `${promotionText(d.promotion)} (seen ${day(d.at)})` : null,
+  promotions: promotions.length ? promotions : null,
   detailsSavedOn: d && day(d.at),
   watchingSince: day(p.addedAt),
   priceHistory: priceHistoryText(p),
@@ -1033,7 +1065,7 @@ function dealCheckText(listings, since) {
  const intro = listings.length === 1 ? 'Below is 1 listing' : `Below are ${listings.length} listings`;
  const lastCheck = since ? `My last deal check was on ${day(since)}.`
   : 'This is my first deal check from RealTrack, so there is no priceAtLastCheck yet.';
- return `RealTrack deal check (v4) · ${day(now())}
+ return `RealTrack deal check (v5) · ${day(now())}
 
 You're a resale pricing analyst for designer and vintage fashion. ${intro} from The RealReal that I'm watching. For each one, tell me whether today's price is a good deal, based on what comparable items have actually sold for. Use web search.
 
@@ -1071,7 +1103,7 @@ Reply with
    A-grade price: the highest price that would still earn an A.
 Put every listing in this one reply. Don't stop partway or ask me to continue: keep the writing tight so everything fits.
 
-Field notes: prices are USD. originalPrice is The RealReal's first listed price. estimatedRetail is The RealReal's retail estimate. favorites is how many shoppers saved it. attributes include size, color and measurements. promotion is an extra, temporary offer The RealReal applied to this one item, on top of any markdown: the offer, the price with it, any checkout code, and the date it was seen. If it was seen today, grade the promotional price and say so. If it's older, it may have ended: grade today's price and mention it. priceAtLastCheck is the price at my last deal check. newSinceLastCheck means I started watching it after that check. myTargetPrice is what I'd like to pay.
+Field notes: prices are USD. originalPrice is The RealReal's first listed price. estimatedRetail is The RealReal's retail estimate. favorites is how many shoppers saved it. attributes include size, color and measurements. promotions lists extra, temporary offers The RealReal applied to this one item, on top of any markdown: the offer, the price with it, any checkout code, and when it was seen. If one was seen today, grade the promotional price and say so. Older ones have ended or may have: grade today's price, and treat them as a sign the price could reach that level again. priceAtLastCheck is the price at my last deal check. newSinceLastCheck means I started watching it after that check. myTargetPrice is what I'd like to pay.
 
 Listings
 \`\`\`json
